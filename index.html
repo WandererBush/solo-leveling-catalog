@@ -36,7 +36,7 @@ button,input,select{font:inherit;color:inherit}
 <header class="top">
   <div>
     <h1>Solo Leveling <span>catalog</span></h1>
-    <p>Every hero, skill, item, companion, boss and card in the Dota 2 custom game, pulled from its workshop files (version of 12/01/2026). Click anything for its details.</p>
+    <p>Every hero, skill, item, companion, cosmetic, boss and card in the Dota 2 custom game, pulled from its workshop files (version of 12/01/2026). Click anything for its details.</p>
   </div>
   <div class="count" aria-live="polite"><b id="shown">0</b> of <span id="total">0</span> entries</div>
 </header>
@@ -235,7 +235,7 @@ function ico(it,size,cls){
 }
 const SECS=['Heroes','Skills','Items','World'];
 let GUIDE=null;
-const famOrder=['Heroes','Combat skills (W)','Ultimates (R)','Techniques','Hub gear','Relics','Antiquities','Hero Archive','Materials','Currencies','Match items','Anvil-forged','Companions','Bosses','Monster Fury affixes','Dungeon cards','Boons','Mastery runes'];
+const famOrder=['Heroes','Combat skills (W)','Ultimates (R)','Techniques','Hub gear','Relics','Antiquities','Hero Archive','Materials','Currencies','Match items','Anvil-forged','Companions','Gates','Cosmetics','Bosses','Monster Fury affixes','Dungeon cards','Boons','Mastery runes'];
 
 function filtered(){
   const q=state.q.trim().toLowerCase();
@@ -453,7 +453,7 @@ function openItem(i){
   const parts=[it.f,it.g].filter((v,k,a)=>v&&a.indexOf(v)===k);
   $('wb').innerHTML=(it.big?`<img class="art" src="${esc(it.big)}" alt="">`:'')+`<div class="hero" style="--rc:${RC(it.r,it.q)}">${it.big?'':ico(it,96)}<div><h2>${esc(it.n)}</h2>${it.rank?`<span class="tag" style="--rc:var(--cyan)">Rank ${esc(it.rank)} card</span>`:''}${it.r?`<span class="tag">${esc(it.r)}</span>`:''}${STARS(it.k)}</div></div>
     <p class="meta">${parts.map(esc).join(' · ')}${it.s?`<br>${esc(it.s)}`:''}</p>
-    ${it.st&&it.st.length?`<h3>Stats</h3><ul class="stats">${it.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}
+    ${it.st&&it.st.length?`<h3>${it.f==='Gates'?'Drop rates':'Stats'}</h3><ul class="stats">${it.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}
     ${it.d?`<h3>Description</h3><p class="desc">${esc(it.d)}</p>`:''}
     ${it.x?`<h3>${it.f==='Heroes'?'In short':'Note'}</h3><p class="desc">${esc(it.x)}</p>`:''}
     ${(it.rel||[]).length?(()=>{let last='';return (it.rel).map(r=>(r.h!==last?(last=r.h,`<h3>${esc(r.h)}</h3>`):'')+`<div class="relr">${r.p?`<div class="ico" style="--rc:var(--line);${icoStyle(r,52)}"></div>`:''}<div><b>${esc(r.n)}</b>${r.d?`<p>${esc(r.d)}</p>`:''}</div></div>`).join('')})():''}${it.f==='Hub gear'&&GC?(calcInit(it),calcHTML()):''}`;
