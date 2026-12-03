@@ -38,6 +38,7 @@ button,input,select{font:inherit;color:inherit}
 .offintro{display:none;border:1px solid #e5484d;background:rgba(229,72,77,.1);color:#ffd9da;border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:14px;line-height:1.5}body.offmode .offintro{display:block}
 .qarc{border:1px solid var(--line);border-radius:12px;margin:10px 0;background:var(--panel)}.qarc summary{cursor:pointer;padding:12px 14px;font-weight:600;font-size:16px;list-style-position:inside}.qarc summary small{color:var(--mute);font-weight:400;margin-left:6px;font-size:13px}.qarc[open] summary{border-bottom:1px solid var(--line)}.qarc .tw{margin:0;border:0;border-radius:0 0 12px 12px}.qarc table{margin:0}
 .unl{color:var(--cyan)}.f2{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;border:1px solid #f0b429;color:#f0b429;border-radius:6px;padding:1px 6px;vertical-align:2px}
+.relc{display:flex!important;gap:8px;align-items:flex-start;font-size:14px;margin:4px 0!important}.relc input{width:auto!important;margin-top:3px}
 </style>
 </head>
 <body>
@@ -482,6 +483,7 @@ addEventListener('scroll',hide,{passive:true});addEventListener('keydown',e=>{if
 
 
 function mini(c){
+  if(c.t==='comp')return miniComp(c);
   const lv0={art:0,rune:1,sh:1}[c.t],hasL=c.t==='art'||c.t==='rune'||c.t==='sh',sMin=(c.t==='wep'||c.t==='cos')?1:0;
   const sMax=c.t==='cos'?c.sm.length:c.ms;
   let L=hasL?c.ml:0,S=sMax;
@@ -502,6 +504,26 @@ function mini(c){
       ${c.t==='sh'?'':`<label>Stars <b>${S}</b><input type="range" min="${sMin}" max="${sMax}" value="${S}" data-m="S"></label>`}
       <ul class="stats mres">${Object.keys(o).map(k=>f(k,o[k])).join('')}</ul>${cost?`<p class="meta">${cost}</p>`:''}</div>`;
     $('mc2').querySelectorAll('input').forEach(i=>i.oninput=()=>{if(i.dataset.m==='L')L=+i.value;else S=+i.value;draw();const n=$('mc2').querySelector(`[data-m="${i.dataset.m}"]`);n.focus()});
+  };draw();
+}
+
+function miniComp(c){
+  let L=c.ml,H=0,N=c.nat?5:0;const on=c.rels.map(()=>false);
+  const f=(k,v)=>{const l=(c.lab||{})[k]||[k,0];return `<li><span>${esc(l[0])}</span><b>+${(+v.toFixed(2)).toLocaleString()}${l[1]?'%':''}</b></li>`};
+  const draw=()=>{
+    const sup=c.rels.some((r,i)=>on[i]&&r.sup);
+    const rp=c.rels.reduce((a,r,i)=>a+(on[i]?r.p:0),0);
+    const nm=c.nat?1+c.nv.slice(0,N).reduce((a,b)=>a+b,0)/100:1;
+    const m=sup?0:(1+c.lp*(L-1)/100)*Math.max(0,1+rp/100)*nm*(1+c.jp*H/100);
+    $('mc2').innerHTML=`<h3>Calculator</h3><div class="mini">
+      <label>Level <b>${L}</b><input type="range" min="1" max="${c.ml}" value="${L}" data-m="L"></label>
+      <label>Squad happiness level <b>${H}</b><input type="range" min="0" max="30" value="${H}" data-m="H"></label>
+      ${c.nat?`<label>Native companion upgrade <b>${N?'x'+nm:'locked (x1)'}</b><input type="range" min="0" max="5" value="${N}" data-m="N"></label>`:''}
+      ${c.rels.length?`<p class="meta" style="margin:8px 0 4px">In the squad with:</p>${c.rels.map((r,i)=>`<label class="relc"><input type="checkbox" data-r="${i}" ${on[i]?'checked':''}> ${esc(r.t)}</label>`).join('')}`:''}
+      <ul class="stats mres">${Object.keys(c.stats).map(k=>f(k,c.stats[k]*m)).join('')}</ul>
+      <p class="meta">Total multiplier: x${(+m.toFixed(3))}${sup?' (suppressed by a predator)':''}</p></div>`;
+    $('mc2').querySelectorAll('input[type=range]').forEach(i=>i.oninput=()=>{const v=+i.value;if(i.dataset.m==='L')L=v;else if(i.dataset.m==='H')H=v;else N=v;draw();$('mc2').querySelector(`[data-m="${i.dataset.m}"]`).focus()});
+    $('mc2').querySelectorAll('input[type=checkbox]').forEach(i=>i.onchange=()=>{on[+i.dataset.r]=i.checked;draw();$('mc2').querySelector(`[data-r="${i.dataset.r}"]`).focus()});
   };draw();
 }
 function openItem(i){
