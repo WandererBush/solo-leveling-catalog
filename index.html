@@ -21,6 +21,7 @@ h1,h2{font-family:Rajdhani,Inter,sans-serif;letter-spacing:.01em;margin:0;line-h
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.mini label{display:block;margin:.4em 0}.mini input{width:100%}.mres li{display:flex;justify-content:space-between;gap:1em}
 </style>
 </head>
 <body>
@@ -235,7 +236,7 @@ function ico(it,size,cls){
 }
 const SECS=['Heroes','Skills','Items','World'];
 let GUIDE=null;
-const famOrder=['Heroes','Combat skills (W)','Ultimates (R)','Techniques','Hub gear','Relics','Antiquities','Hero Archive','Materials','Currencies','Match items','Anvil-forged','Companions','Gates','Cosmetics','Bosses','Monster Fury affixes','Dungeon cards','Boons','Mastery runes'];
+const famOrder=['Heroes','Combat skills (W)','Ultimates (R)','Techniques','Hub gear','Relics','Antiquities','Hero Archive','Materials','Currencies','Match items','Anvil-forged','Companions','Gates','Cosmetics','Bosses','Monster Fury affixes','Dungeon cards','Boons','Mastery runes','Mentor boons'];
 
 function filtered(){
   const q=state.q.trim().toLowerCase();
@@ -448,6 +449,29 @@ function showGuide(){
   }).catch(()=>{GUIDE=null;box.innerHTML='<p class="loading">The guide could not load. Reload the page to try again.</p>'});
 }
 $('guide').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)openItem(+b.dataset.i)});
+
+function mini(c){
+  const lv0={art:0,rune:1}[c.t],hasL=c.t==='art'||c.t==='rune',sMin=(c.t==='wep'||c.t==='cos')?1:0;
+  const sMax=c.t==='cos'?c.sm.length:c.ms;
+  let L=hasL?(c.t==='art'?c.ml:c.ml):0,S=sMax;
+  const f=(k,v)=>{const l=(c.lab||{})[k]||[k,0];const n=+v.toFixed(l[1]===2?2:2);return `<li><span>${esc(l[0])}</span><b>+${n.toLocaleString()}${l[1]?'%':''}</b></li>`};
+  const draw=()=>{
+    const o={};const ad=(k,v)=>{if(k)o[k]=(o[k]||0)+v};let cost='';
+    if(c.t==='art'){const m=(1+L)*(1+c.p*(1+c.psm*S));ad(c.k,c.b*m);if(c.k2)ad(c.k2,c.b2*m);
+      if(L<c.ml)cost=`Next level: ${(c.dust[L]*c.qm).toLocaleString()} mana essence + ${(c.gold[L]*c.qm).toLocaleString()} gold`;
+      let td=0,tg=0;for(let i=0;i<L;i++){td+=c.dust[i]*c.qm;tg+=c.gold[i]*c.qm}cost+=(cost?'<br>':'')+`Total to reach level ${L}: ${td.toLocaleString()} mana essence + ${tg.toLocaleString()} gold`;
+      cost+=`<br>Passive: +${(c.p*(1+c.psm*S)*100).toFixed(1)}% to its own stat`}
+    if(c.t==='rune'){const m=L*(1+c.sm*S);for(const k in c.stats)ad(k,c.stats[k]*m);
+      if(L<c.ml)cost=`Next level: ${(c.db+L*L*c.dq).toLocaleString()} rune dust + ${(c.gb+L*c.gl).toLocaleString()} gold`}
+    if(c.t==='wep'){for(const k in c.stats)ad(k,c.stats[k]*S);for(let s=1;s<=S;s++)for(const k in (c.eff[s]||{}))ad(k,c.eff[s][k])}
+    if(c.t==='cos'){const m=c.sm[S-1];for(const k in c.stats)ad(k,c.stats[k]*m)}
+    $('mc2').innerHTML=`<h3>Calculator</h3><div class="mini">
+      ${hasL?`<label>Level <b>${L}</b><input type="range" min="${lv0}" max="${c.ml}" value="${L}" data-m="L"></label>`:''}
+      <label>Stars <b>${S}</b><input type="range" min="${sMin}" max="${sMax}" value="${S}" data-m="S"></label>
+      <ul class="stats mres">${Object.keys(o).map(k=>f(k,o[k])).join('')}</ul>${cost?`<p class="meta">${cost}</p>`:''}</div>`;
+    $('mc2').querySelectorAll('input').forEach(i=>i.oninput=()=>{if(i.dataset.m==='L')L=+i.value;else S=+i.value;draw();const n=$('mc2').querySelector(`[data-m="${i.dataset.m}"]`);n.focus()});
+  };draw();
+}
 function openItem(i){
   const it=ITEMS[i];if(!it)return;openIdx=i;
   const parts=[it.f,it.g].filter((v,k,a)=>v&&a.indexOf(v)===k);
@@ -456,7 +480,8 @@ function openItem(i){
     ${it.st&&it.st.length?`<h3>${it.f==='Gates'?'Drop rates':'Stats'}</h3><ul class="stats">${it.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}
     ${it.d?`<h3>Description</h3><p class="desc">${esc(it.d)}</p>`:''}
     ${it.x?`<h3>${it.f==='Heroes'?'In short':'Note'}</h3><p class="desc">${esc(it.x)}</p>`:''}
-    ${(it.rel||[]).length?(()=>{let last='';return (it.rel).map(r=>(r.h!==last?(last=r.h,`<h3>${esc(r.h)}</h3>`):'')+`<div class="relr">${r.p?`<div class="ico" style="--rc:var(--line);${icoStyle(r,52)}"></div>`:''}<div><b>${esc(r.n)}</b>${r.d?`<p>${esc(r.d)}</p>`:''}</div></div>`).join('')})():''}${it.f==='Hub gear'&&GC?(calcInit(it),calcHTML()):''}`;
+    ${(it.rel||[]).length?(()=>{let last='';return (it.rel).map(r=>(r.h!==last?(last=r.h,`<h3>${esc(r.h)}</h3>`):'')+`<div class="relr">${r.p?`<div class="ico" style="--rc:var(--line);${icoStyle(r,52)}"></div>`:''}<div><b>${esc(r.n)}</b>${r.d?`<p>${esc(r.d)}</p>`:''}</div></div>`).join('')})():''}${it.f==='Hub gear'&&GC?(calcInit(it),calcHTML()):''}${it.calc?`<div id="mc2"></div>`:''}`;
+  if(it.calc)mini(it.calc);
   $('win').classList.add('open');$('win').setAttribute('aria-hidden','false');$('scrim').classList.add('on');
   document.querySelectorAll('.slot[aria-current]').forEach(e=>e.removeAttribute('aria-current'));
   const b=document.querySelector(`.slot[data-i="${i}"]`);if(b)b.setAttribute('aria-current','true');
