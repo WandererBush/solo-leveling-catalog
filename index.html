@@ -25,8 +25,8 @@ button,input,select{font:inherit;color:inherit}
 .npcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin:14px 0}.npcg .gc{cursor:default}.npcg .gc.pic img{object-fit:contain;object-position:center 30%;padding:8px 6px 34px;background:radial-gradient(circle at 50% 35%,#2a2350,#0d0b1c)}
 .npcg .tip{display:none}.npcg .gc:focus-visible,.npcg .gc.on{border-color:var(--cyan);outline:none}
 .npchint{color:var(--cyan);font-size:14px;margin:10px 0 4px}
-#npctip{position:fixed;z-index:60;max-width:340px;padding:12px 14px;border:1px solid var(--cyan);border-radius:12px;background:#120f26;box-shadow:0 12px 32px rgba(0,0,0,.55);font-size:14px;line-height:1.5;pointer-events:none;opacity:0;transition:opacity .12s}
-#npctip.on{opacity:1}#npctip strong{display:block;color:var(--cyan);margin-bottom:4px;font-size:15px}
+#npctip{position:fixed;z-index:60;max-width:380px;padding:14px 16px;border:1px solid var(--cyan);border-radius:12px;background:#120f26;box-shadow:0 12px 32px rgba(0,0,0,.55);font-size:14.5px;line-height:1.55;color:#e6e3f5;pointer-events:none;opacity:0;transition:opacity .12s}
+#npctip.on{opacity:1}#npctip strong{display:block;color:var(--cyan);margin-bottom:2px;font-size:16px}#npctip p{margin:0 0 8px;color:#fff;font-weight:500}#npctip ul{margin:0;padding-left:18px}#npctip li{margin:0 0 6px}#npctip li:last-child{margin:0}#npctip li::marker{color:var(--cyan)}#npctip b{color:#fff;font-weight:600}
 </style>
 </head>
 <body>
@@ -456,7 +456,7 @@ function showGuide(){
 $('guide').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)openItem(+b.dataset.i)});
 (()=>{const tip=document.createElement('div');tip.id='npctip';tip.setAttribute('role','tooltip');document.body.append(tip);let cur=null;
 const show=c=>{cur=c;document.querySelectorAll('.npcg .gc.on').forEach(e=>e.classList.remove('on'));c.classList.add('on');tip.innerHTML=c.querySelector('.tip').innerHTML;tip.classList.add('on');
-  const r=c.getBoundingClientRect(),w=Math.min(340,innerWidth-16);tip.style.maxWidth=w+'px';const h=tip.offsetHeight;
+  const r=c.getBoundingClientRect(),w=Math.min(380,innerWidth-16);tip.style.maxWidth=w+'px';const h=tip.offsetHeight;
   let x=r.left+r.width/2-w/2;x=Math.max(8,Math.min(innerWidth-w-8,x));let y=r.bottom+8;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-8);tip.style.left=x+'px';tip.style.top=y+'px'};
 const hide=()=>{cur=null;tip.classList.remove('on');document.querySelectorAll('.npcg .gc.on').forEach(e=>e.classList.remove('on'))};
 const g=$('guide');
