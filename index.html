@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solo Leveling Catalog</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: the System speaking, cool and exact; a game reference players browse and settle arguments with.
+   IDEA: the System's inventory window: a dark violet glass panel with glowing slots.
+   PICTURE: the grid of item slots itself, framed in rarity colours, opening into a detail window.
+   COLOUR and TYPE: night indigo ground, violet panels, System cyan accent; Rajdhani titles, Inter text.
+   LAYOUT: modest title strip, sticky filter bar, dense slot grid, detail window on the right (sheet on phones). */
+:root{color-scheme:dark;--bg:#0b0a1a;--panel:#151230;--panel2:#1d1940;--line:#2e2862;--ink:#ece9ff;--mute:#a59fd0;--cyan:#6fe3ff;--violet:#8b6cff;
+--r-plain:#8d93a3;--r-common:#78d08a;--r-rare:#4fa6ff;--r-mythic:#b77bff;--r-legendary:#ffad42;--r-epic:#ff6170;--r-divine:#ffe36e;--r-shadow:#d6c3ff;--r-none:#4a4580}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#2a1f6b 0,transparent 60%),var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2{font-family:Rajdhani,Inter,sans-serif;letter-spacing:.01em;margin:0;line-height:1.05;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding:28px max(4vw,16px) 14px;max-width:1440px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:flex-end;justify-content:space-between}
+.top h1{font-size:clamp(32px,4.4vw,48px);font-weight:700}
+.top h1 span{color:var(--cyan)}
+.top p{margin:4px 0 0;color:var(--mute);max-width:70ch;font-size:15px}
+.count{font-family:Rajdhani,sans-serif;font-size:20px;color:var(--mute);white-space:nowrap}
+.count b{color:var(--ink);font-size:28px}
+</style>
+<header class="top">
+  <div>
+    <h1>Solo Leveling <span>catalog</span></h1>
+    <p>Every hero, skill, item, companion, boss and card in the Dota 2 custom game, pulled from its workshop files (version of 12/01/2026). Click anything for its details.</p>
+  </div>
+  <div class="count" aria-live="polite"><b id="shown">0</b> of <span id="total">0</span> entries</div>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:rgba(11,10,26,.92);backdrop-filter:blur(8px);border-block:1px solid var(--line)}
+.bar-in{max-width:1440px;margin:0 auto;padding:10px max(4vw,16px);display:grid;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.search{flex:1 1 260px;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:44px}
+.search input{flex:1;border:0;background:none;font-size:16px;min-height:42px;outline:none}
+.search svg{flex:none;opacity:.7}
+select{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 10px;font-size:15px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
+.chip{flex:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:0 14px;min-height:38px;font-size:14px;cursor:pointer;white-space:nowrap}
+.chip small{color:var(--mute);margin-left:5px}
+.chip[aria-pressed=true]{background:var(--violet);border-color:var(--violet);color:#fff}
+.chip[aria-pressed=true] small{color:#e5ddff}
+.rar{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;transform:rotate(45deg)}
+.clear{border:0;background:none;color:var(--cyan);cursor:pointer;min-height:38px;padding:0 6px;font-size:14px}
+.secs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line)}
+.sec{flex:none;border:0;background:none;font:700 20px/1 Rajdhani,sans-serif;color:var(--mute);padding:10px 14px 12px;min-height:44px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.sec small{font:500 13px Inter,sans-serif;margin-left:6px;opacity:.8}
+.sec[aria-selected=true]{color:var(--ink);border-bottom-color:var(--cyan)}
+</style>
+<nav class="bar" aria-label="Filters">
+  <div class="bar-in">
+    <div class="row">
+      <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input id="q" type="search" placeholder="Search names, stats, effects" autocomplete="off" aria-label="Search items"></label>
+      <select id="grp" aria-label="Group"><option value="">All groups</option></select>
+      <select id="sort" aria-label="Sort"><option value="game">Game order</option><option value="name">Name A to Z</option><option value="rar">Rarity or stars, high first</option></select>
+    </div>
+    <div class="secs" id="secs" role="tablist" aria-label="Section"></div>
+    <div class="chips" id="fams" role="group" aria-label="Type"></div>
+    <div class="row"><div class="chips" id="rars" role="group" aria-label="Rarity"></div><button class="clear" id="clear" type="button">Clear filters</button></div>
+  </div>
+</nav>
+
+<style>
+main{max-width:1440px;margin:0 auto;padding:18px max(4vw,16px) 40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.slot{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 8px 10px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:12px;cursor:pointer;text-align:center;min-height:156px;transition:transform .15s,border-color .15s,box-shadow .15s}
+.slot:hover{transform:translateY(-2px);border-color:var(--rc);box-shadow:0 0 0 1px var(--rc),0 8px 24px -10px var(--rc)}
+.slot[aria-current=true]{border-color:var(--cyan);box-shadow:0 0 0 2px var(--cyan)}
+.ico{width:72px;height:72px;border-radius:10px;background-color:#0e0c22;background-repeat:no-repeat;box-shadow:inset 0 0 0 2px var(--rc),0 0 18px -6px var(--rc);flex:none}
+.ico.none{display:grid;place-items:center;color:var(--mute);font-size:12px}
+.slot .nm{font-size:13px;line-height:1.3;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.slot .rl{font-size:12px;color:var(--rc);line-height:1}
+.stars{color:#ffd24a;font-size:12px;line-height:1;letter-spacing:-1px;white-space:nowrap;text-shadow:0 0 6px rgba(255,190,60,.45)}
+.hero .stars{font-size:18px;letter-spacing:0;margin-top:6px;display:block}
+.empty{padding:60px 0;text-align:center;color:var(--mute)}
+.tierh{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:26px;color:var(--rc);margin:18px 0 2px;padding-bottom:8px;border-bottom:1px solid color-mix(in srgb,var(--rc) 40%,transparent)}
+.tierh:first-child{margin-top:0}
+.tierh .tg{display:inline-grid;place-items:center;min-width:40px;height:40px;padding:0 6px;border-radius:9px;border:2px solid var(--rc);font-size:20px;box-shadow:0 0 14px -4px var(--rc)}
+.tierh small{font:500 14px/1.3 Inter,sans-serif;color:var(--mute)}
+.loading{padding:60px 0;text-align:center;color:var(--mute)}
+.note{margin-top:28px;color:var(--mute);font-size:13px;max-width:80ch}
+</style>
+<main>
+  <div class="grid" id="grid" aria-label="Items"></div>
+  <div class="loading" id="loading">Loading items…</div>
+  <div class="empty" id="empty" hidden>No items match. Try fewer filters.</div>
+  <p class="note">Pictures come from the mod's own art; match items, Anvil-forged items and combat skills reuse stock Dota 2 icons, pulled from the Dota game files. Item stats show base values; where a value grows with upgrades, the growth per upgrade level is in brackets. Relic and antiquity numbers scale with rank and stars in game, so only the stats they boost are listed. Names are the game's English text.</p>
+</main>
+
+<style>
+.win{position:fixed;z-index:20;right:0;top:0;bottom:0;width:min(420px,100vw);background:linear-gradient(180deg,#1b1742,#120f2c);border-left:1px solid var(--violet);box-shadow:-20px 0 60px -20px #000;transform:translateX(105%);transition:transform .22s ease;display:flex;flex-direction:column}
+.win.open{transform:none}
+.win-h{display:flex;justify-content:space-between;align-items:center;padding:10px 12px 0 18px;color:var(--cyan);font-family:Rajdhani,sans-serif;font-size:15px;font-weight:600}
+.x{width:44px;height:44px;border:0;background:none;cursor:pointer;font-size:26px;line-height:1;color:var(--mute)}
+.win-b{overflow-y:auto;padding:6px 22px 28px}
+.hero{display:flex;gap:16px;align-items:center;margin-bottom:14px}
+.hero .ico{width:96px;height:96px}
+.hero h2{font-size:28px}
+.tag{display:inline-block;margin-top:6px;font-size:13px;color:var(--rc);border:1px solid var(--rc);border-radius:6px;padding:1px 8px}
+.meta{color:var(--mute);font-size:14px;margin:0 0 14px}
+.win h3{font:600 13px/1 Inter,sans-serif;color:var(--mute);margin:18px 0 8px}
+.stats{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.stats li{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px}
+.desc{font-size:15px;margin:0}
+.art{display:block;width:100%;max-height:300px;object-fit:cover;object-position:top;border-radius:12px;margin:0 0 14px;background:#0e0c22}
+.relr{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:6px}
+.relr .ico{width:52px;height:52px;flex:none}
+.relr b{font-size:15px}
+.relr p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.scrim{position:fixed;inset:0;z-index:15;background:rgba(5,4,14,.55);opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+@media(max-width:600px){.win{top:auto;width:100vw;height:78vh;border-left:0;border-top:1px solid var(--violet);border-radius:16px 16px 0 0;transform:translateY(105%)}.grid{grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}.slot{min-height:140px}.ico{width:62px;height:62px}.slot .stars{font-size:9px}}
+</style>
+<div class="scrim" id="scrim"></div>
+<aside class="win" id="win" aria-label="Details" aria-hidden="true">
+  <div class="win-h"><span>Details</span><button class="x" id="x" type="button" aria-label="Close">×</button></div>
+  <div class="win-b" id="wb"></div>
+</aside>
+
+<style>
+.calc{margin-top:20px;border:1px solid var(--violet);border-radius:12px;padding:14px;background:rgba(139,108,255,.07)}
+.calc h3{margin-top:0}
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cf label{display:block;font-size:12px;color:var(--mute);margin-bottom:4px}
+.cf input[type=number],.cf select{width:100%;min-height:40px;font-size:16px}
+.cf input[type=number]{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 10px}
+.rng{display:flex;align-items:center;gap:10px;grid-column:1/-1}
+.rng input{flex:1;accent-color:var(--cyan);min-height:32px}
+.rng b{font-family:Rajdhani,sans-serif;font-size:22px;color:var(--cyan);min-width:44px;text-align:right}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.presets button{border:1px solid var(--line);background:var(--panel);border-radius:999px;min-height:36px;padding:0 12px;font-size:13px;cursor:pointer}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:6px;margin-bottom:6px}
+.ln select{min-height:38px;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:0 6px;width:100%}
+.lv{grid-column:1/-1;font-size:13px;color:var(--mute);margin:-2px 0 4px}
+.tot{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+.tot li{display:flex;justify-content:space-between;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:14px}
+.tot li b{color:var(--cyan);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tot li.off{opacity:.45}
+.cost{font-size:14px;color:var(--ink);margin:6px 0 0}
+.cost span{color:var(--mute)}
+.fine{font-size:12px;color:var(--mute);margin:10px 0 0}
+</style>
+<script>
+{
+const RAR=['Plain','Common','Rare','Mythic','Legendary','Epic','Divine','Shadow'];
+const QC={green:'common',blue:'rare',purple:'mythic',orange:'legendary',red:'epic'};
+const RC=(r,q)=>q&&QC[q]?`var(--r-${QC[q]})`:r?`var(--r-${r.toLowerCase()})`:'var(--r-none)';
+const STARS=k=>k?`<span class="stars" aria-label="${k} stars">${'★'.repeat(k)}</span>`:'';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+let ITEMS=[],META=null,GC=null,state={q:'',sec:'',fam:'',grp:'',rar:'',sort:'game'},openIdx=-1;
+try{const s=JSON.parse(localStorage.getItem('slcat')||'{}');Object.assign(state,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('slcat',JSON.stringify({sec:state.sec,fam:state.fam,sort:state.sort}))}catch(e){}};
+
+function icoStyle(it,size){
+  if(!it.p)return '';
+  const [s,c,r]=it.p,cell=META.cell,k=size/cell,cols=META.cols,rows=META.rows[s];
+  return `background-image:url(${META.sheets[s]});background-size:${cols*cell*k}px ${rows*cell*k}px;background-position:-${c*cell*k}px -${r*cell*k}px`;
+}
+function ico(it,size,cls){
+  return it.p?`<div class="ico ${cls||''}" style="${icoStyle(it,size)}" role="img" aria-label="${esc(it.n)}"></div>`
+             :`<div class="ico none ${cls||''}" aria-hidden="true">no art</div>`;
+}
+const SECS=['Heroes','Skills','Items','World'];
+const famOrder=['Heroes','Combat skills (W)','Ultimates (R)','Techniques','Hub gear','Relics','Antiquities','Hero Archive','Materials','Currencies','Match items','Anvil-forged','Companions','Bosses','Monster Fury affixes','Dungeon cards','Boons','Mastery runes'];
+
+function filtered(){
+  const q=state.q.trim().toLowerCase();
+  let out=ITEMS.filter(it=>(!state.sec||it.sec===state.sec)&&(!state.fam||it.f===state.fam)&&(!state.grp||it.g===state.grp)&&(!state.rar||it.r===state.rar)
+    &&(!q||it._t.includes(q)));
+  const hubT=it=>it.f==='Hub gear'?RAR.indexOf(it.r):0;
+  if(state.sort==='game')out=[...out].sort((a,b)=>(a._fo-b._fo)||(hubT(a)-hubT(b))||((a.k||0)-(b.k||0))||(a._i-b._i));
+  else if(state.sort==='name')out=[...out].sort((a,b)=>a.n.localeCompare(b.n));
+  else if(state.sort==='rar')out=[...out].sort((a,b)=>(RAR.indexOf(b.r)-RAR.indexOf(a.r))||((b.k||0)-(a.k||0))||a.n.localeCompare(b.n));
+  return out;
+}
+function drawChips(){
+  const sc={};ITEMS.forEach(i=>sc[i.sec]=(sc[i.sec]||0)+1);
+  $('secs').innerHTML=[['',ITEMS.length,'Everything'],...SECS.filter(x=>sc[x]).map(x=>[x,sc[x],x])].map(([v,n,l])=>`<button class="sec" type="button" role="tab" data-sec="${esc(v)}" aria-selected="${state.sec===v}">${esc(l)}<small>${n}</small></button>`).join('');
+  const inSec=ITEMS.filter(i=>!state.sec||i.sec===state.sec);
+  const cnt={};inSec.forEach(i=>cnt[i.f]=(cnt[i.f]||0)+1);
+  if(state.fam&&!cnt[state.fam])state.fam='';
+  $('fams').innerHTML=[['',inSec.length,'All'],...famOrder.filter(f=>cnt[f]).map(f=>[f,cnt[f],f])]
+    .map(([v,n,l])=>`<button class="chip" type="button" data-fam="${esc(v)}" aria-pressed="${state.fam===v}">${esc(l)}<small>${n}</small></button>`).join('');
+  const pool=inSec.filter(i=>!state.fam||i.f===state.fam);
+  const groups=[...new Set(pool.map(i=>i.g))];
+  if(state.grp&&!groups.includes(state.grp))state.grp='';
+  $('grp').innerHTML='<option value="">All groups</option>'+groups.map(g=>`<option ${g===state.grp?'selected':''}>${esc(g)}</option>`).join('');
+  const rs=RAR.filter(r=>pool.some(i=>i.r===r));
+  if(state.rar&&!rs.includes(state.rar))state.rar='';
+  $('rars').innerHTML=rs.length?[['','Any rarity'],...rs.map(r=>[r,r])].map(([v,l])=>`<button class="chip" type="button" data-rar="${esc(v)}" aria-pressed="${state.rar===v}">${v?`<i class="rar" style="background:${RC(v)}"></i>`:''}${esc(l)}</button>`).join(''):'';
+  $('sort').value=state.sort;
+}
+function drawGrid(){
+  const list=filtered();
+  $('shown').textContent=list.length;
+  $('empty').hidden=list.length>0;
+  const showT=state.sort==='game'&&list.length&&list.every(i=>i.f==='Hub gear');let lastT=null;
+  const tierHead=it=>{const rk=it.rk,n=list.filter(x=>x.r===it.r).length,g=GC&&GC.rar[rk]?GC.rar[rk].grade.toUpperCase():'',hl=GC?GC.heroLevel[rk]:'';
+    return `<h2 class="tierh" style="--rc:${RC(it.r)}"><span class="tg">${esc(g)}</span>${esc(it.r)}<small>${n} item${n>1?'s':''}${hl?` · needs hero level ${hl}`:''}</small></h2>`};
+  $('grid').innerHTML=list.map(it=>(showT&&it.r!==lastT?(lastT=it.r,tierHead(it)):'')+`<button class="slot" type="button" data-i="${it._i}" style="--rc:${RC(it.r,it.q)}" ${it._i===openIdx?'aria-current="true"':''}>${ico(it,72)}<span class="nm">${esc(it.n)}</span>${it.k?STARS(it.k):it.r?`<span class="rl">${esc(it.r)}</span>`:it.rank?`<span class="rl">Rank ${esc(it.rank)}</span>`:''}</button>`).join('');
+}
+
+const GL=k=>GC.label[k]||k;
+const lvVal=(tab,n)=>{const L=GC.levels;let lo=L[0],hi=null;for(const l of L){if(n>=l)lo=l;else if(hi===null)hi=l}
+  const vl=+tab[lo];if(hi===null||n<=lo)return vl;const vh=+tab[hi];return vl+(vh-vl)*(n-lo)/(hi-lo)};
+const lvKey=n=>{let k=GC.levels[0];for(const l of GC.levels)if(n>=l)k=l;return k};
+const baseX=(n,r)=>{const t={};for(const l in GC.baseX)t[l]=GC.baseX[l][r];return lvVal(t,n)};
+const strMax=(r,n)=>n>=GC.str.highFrom&&GC.str.highR.includes(r)?GC.str.maxHigh:GC.str.max;
+const fmt=(v,pc)=>{const a=Math.abs(v);const t=a>=1000?Math.round(v).toLocaleString('en-US'):a>=100?v.toFixed(0):a>=10?v.toFixed(1):v.toFixed(2);return t.replace(/\.0+$|(\.\d*?)0+$/,'$1')+(pc?'%':'')};
+const isPct=k=>(GC.extra[k]&&GC.extra[k].scale===100)||/_2$|_increase$|_reduce$|_damage$/.test(k);
+function ascPath(from){const out=[from];let r=from;while(GC.ascend.rules[r]){r=GC.ascend.rules[r].next;out.push(r)}return out}
+function costRow(n,r){const byL=GC.cost[lvKey(n)]||GC.cost[Object.keys(GC.cost)[0]];const q=GC.costQ[r]||1;let pick=null;
+  for(const k of Object.keys(byL).map(Number).sort((a,b)=>a-b))if(q>=k||pick===null)pick=k;return byL[pick]}
+function expTries(c){let e=0,miss=1;for(let j=0;j<200&&miss>1e-9;j++){e+=miss;const p=Math.min(1,(c+j*GC.str.fail)/100);miss*=1-p}return e}
+let CS=null;
+
+function pasPool(){const out=[];for(const pn of GC.archPP[CS.an]||[])for(const e of GC.ppools[pn]||[])if((e.from||1)<=CS.lvl&&!out.includes(String(e.id)))out.push(String(e.id));return out}
+function pasRange(id,t){const d=GC.pas[id];return (d&&d.lv&&d.lv[t-1])||GC.plevels[t-1]||[1,1]}
+function tierWeights(){const pt=(GC.rarP[CS.rar]||{}).pt;if(pt==='max')return [0,0,0,100];const rows=GC.ptw[pt]||[];let w=[100,0,0,0];for(const r of rows)if(CS.lvl>=r.from)w=r.weights;return w}
+function tierDefault(){const w=tierWeights();let b=0;w.forEach((v,i)=>{if(v>=w[b])b=i});return b+1}
+function pasVal(id,lv){const d=GC.pas[id];return d.param[0]+d.param[1]*(lv-1)}
+function pasText(id,lv){const d=GC.pas[id],v=pasVal(id,lv);const vt=d.unit==='pct'?fmt(v*100,true):fmt(v);return esc(d.d).replace('{value}','<b style="color:var(--cyan)">'+vt+'</b>')}
+const SETL={gold_bonus_pct:['Gold',1],move_speed:['Move speed',0],attack_speed:['Attack speed',0],physical_damage_pct:['Physical damage',1],magical_damage_pct:['Magic damage',1],q_cooldown_reduction:['Q cooldown',2],r_cooldown_reduction:['R cooldown',2],q_damage_pct:['Q damage',1],w_damage_pct:['W damage',1]};
+const setBonusTxt=b=>Object.entries(b).map(([k,v])=>{const l=SETL[k]||[GL(k),0];return l[1]===2?`${l[0]} −${v}%`:`${l[0]} +${v}${l[1]?'%':''}`}).join(', ');
+function calcInit(it){
+  const arch=GC.arch[GC.slotArch[it.sl]];const keys=Object.keys(arch.main).sort();
+  const rank=Math.max(0,GC.rarityByRank.indexOf(it.rk));const lvl=+(GC.levelByRank[rank]||1);
+  CS={it,arch,an:GC.slotArch[it.sl],keys,lvl,rar:it.rk,str:0,main:[],ex:[],pas:[],set:'',setN:2};fitLines();
+}
+function fitLines(){
+  const R=GC.rar[CS.rar];
+  while(CS.main.length<R.main)CS.main.push({k:CS.keys[CS.main.length%CS.keys.length],s:3});
+  CS.main.length=R.main;
+  while(CS.ex.length<R.extra)CS.ex.push({k:CS.arch.ex[CS.ex.length%CS.arch.ex.length],t:2});
+  CS.ex.length=R.extra;
+  const np=(GC.rarP[CS.rar]||{}).red||0,pp=pasPool();
+  while(CS.pas.length<np){const id=pp[CS.pas.length%Math.max(1,pp.length)];const t=tierDefault();CS.pas.push({id,t,lv:pasRange(id,t)[1]})}
+  CS.pas.length=np;
+  CS.pas.forEach(x=>{if(!pp.includes(x.id))x.id=pp[0];const r=pasRange(x.id,x.t);x.lv=Math.max(r[0],Math.min(r[1],x.lv))});
+  CS.str=Math.min(CS.str,strMax(CS.rar,CS.lvl));
+}
+function calcHTML(){
+  const {it,arch,keys}=CS,mx=strMax(CS.rar,CS.lvl),pw=CS.str?GC.str.power[CS.str-1]:0;
+  const path=ascPath(it.rk);
+  const mf=arch.mf?lvVal(arch.mf,CS.lvl):1,bx=baseX(CS.lvl,CS.rar);
+  const tot={};
+  const mainRows=CS.main.map((m,i)=>{const v=bx*arch.main[m.k]*mf*GC.starMult[m.s-1]*(1+pw);tot[m.k]=(tot[m.k]||0)+v;
+    return `<div class="ln"><select data-m="${i}" aria-label="Main stat ${i+1}">${keys.map(k=>`<option value="${k}" ${k===m.k?'selected':''}>${esc(GL(k))}</option>`).join('')}</select>
+      <select data-ms="${i}" aria-label="Stars of main stat ${i+1}">${[1,2,3,4,5].map(n=>`<option value="${n}" ${n===m.s?'selected':''}>${'★'.repeat(n)}</option>`).join('')}</select></div>
+      <div class="lv">${esc(GL(m.k))} ${fmt(v)}</div>`}).join('');
+  const thRows=(GC.str.th[lvKey(CS.lvl)]||[]).map((r,i)=>{const k=arch.th[i%arch.th.length];return {at:r[0],k,v:r[1],on:CS.str>=r[0]}});
+  const exRows=CS.ex.map((e,i)=>{const st=GC.extra[e.k],cur=lvVal(GC.curves[st.curve],CS.lvl),b=st.unit*cur*st.scale,tm=GC.tierMult[e.t-1],pc=st.scale===100;
+    return `<div class="ln"><select data-e="${i}" aria-label="Extra stat ${i+1}">${arch.ex.map(k=>`<option value="${k}" ${k===e.k?'selected':''}>${esc(GL(k))}</option>`).join('')}</select>
+      <select data-et="${i}" aria-label="Tier of extra stat ${i+1}">${[1,2,3,4].map(n=>`<option value="${n}" ${n===e.t?'selected':''}>Tier ${n}</option>`).join('')}</select></div>
+      <div class="lv">${esc(GL(e.k))} ${fmt(b*tm[0],pc)} to ${fmt(b*tm[1],pc)}</div>`}).join('');
+  // costs
+  const row=costRow(CS.lvl,CS.rar);let g0=0,s0=0,ge=0,se=0;
+  for(let n=1;n<=CS.str;n++){const gi=row.gold[Math.min(n,row.gold.length)-1],si=row.steel[Math.min(n,row.steel.length)-1],t=expTries(GC.str.chance[Math.min(n,GC.str.chance.length)-1]);g0+=gi;s0+=si;ge+=gi*t;se+=si*t}
+  const ai=path.indexOf(CS.rar);const asc={};
+  for(let i=0;i<ai;i++)for(const [k,v] of Object.entries(GC.ascend.rules[path[i]].cost))asc[k]=(asc[k]||0)+v;
+  const matN=k=>k==='gold'?'gold':(GC.matName[k]||k);
+  return `<div class="calc" id="calc"><h3>Upgrade calculator</h3>
+    <div class="presets"><button type="button" data-p="now">Best you can get now</button><button type="button" data-p="max">Max in the game files</button><button type="button" data-p="reset">Reset</button></div>
+    <div class="cg">
+      <div class="cf"><label for="cl">Item level</label><input id="cl" type="number" min="1" max="60" value="${CS.lvl}"></div>
+      <div class="cf"><label for="cr">Rarity${path.length>1?' (Ascension)':''}</label><select id="cr">${path.map(r=>`<option value="${r}" ${r===CS.rar?'selected':''}>${esc(GC.rarityName[r]||r)}</option>`).join('')}</select></div>
+      <div class="rng"><label for="cs" style="font-size:13px;color:var(--mute);white-space:nowrap">Sharpening</label><input id="cs" type="range" min="0" max="${mx}" value="${CS.str}"><b>+${CS.str}</b></div>
+    </div>
+    <p class="fine" style="margin-top:4px">Max sharpening here: +${mx}. Main stats ${pw?`+${fmt(pw*100)}% from sharpening`:'not sharpened'}.</p>
+    <h3>Main stats (${CS.main.length} lines)</h3>${mainRows}
+    <h3>Totals</h3><ul class="tot">${Object.entries(tot).map(([k,v])=>`<li><span>${esc(GL(k))}</span><b>${fmt(v)}</b></li>`).join('')}
+      ${thRows.map(t=>`<li class="${t.on?'':'off'}"><span>${esc(GL(t.k))} at +${t.at}</span><b>${t.on?'+':''}${fmt(t.v,true)}</b></li>`).join('')}
+      ${(()=>{const sum={};thRows.filter(t=>t.on).forEach(t=>sum[t.k]=(sum[t.k]||0)+t.v);return Object.entries(sum).map(([k,v])=>`<li><span>${esc(GL(k))} total from sharpening</span><b>+${fmt(v,true)}</b></li>`).join('')})()}</ul>
+    ${CS.ex.length?`<h3>Extra stats (${CS.ex.length} lines, not affected by sharpening)</h3>${exRows}`:''}
+    ${(()=>{if(!CS.pas.length)return `<h3>Passives</h3><p class="fine" style="margin-top:0">${esc(GC.rarityName[CS.rar])} gear has no passive. Legendary and above roll one (Divine and Shadow roll two).</p>`;
+      const pp=pasPool(),w=tierWeights();
+      return `<h3>Passives (${CS.pas.length})</h3>`+CS.pas.map((x,i)=>{const r=pasRange(x.id,x.t),d=GC.pas[x.id];
+        return `<div class="ln"><select data-pa="${i}" aria-label="Passive ${i+1}">${pp.map(id=>`<option value="${id}" ${id===x.id?'selected':''}>${esc(GC.pas[id].n)}</option>`).join('')}</select>
+        <select data-pt="${i}" aria-label="Passive ${i+1} tier">${[1,2,3,4].map(t=>`<option value="${t}" ${t===x.t?'selected':''}>Tier ${t}</option>`).join('')}</select></div>
+        ${r[0]<r[1]?`<div class="rng" style="margin:2px 0"><label for="pl${i}" style="font-size:13px;color:var(--mute)">Level</label><input id="pl${i}" data-pl="${i}" type="range" min="${r[0]}" max="${r[1]}" value="${x.lv}"><b style="font-size:18px">${x.lv}</b></div>`:''}
+        <div class="lv" style="color:var(--ink)">${pasText(x.id,x.lv)}${d.cd?` <span style="color:var(--mute)">(cooldown ${d.cd} s)</span>`:''}${d.uniq?' <span style="color:var(--mute)">(only one counts)</span>':''}</div>
+        <div class="lv">Tier ${x.t} rolls level ${r[0]} to ${r[1]}; ${w[x.t-1]}% of passives at item level ${CS.lvl} are tier ${x.t}.</div>`}).join('')
+        +((GC.rarP[CS.rar]||{}).xc?`<p class="fine" style="margin-top:0">Shadow gear also has a ${GC.rarP[CS.rar].xc}% chance of an extra passive.</p>`:'')})()}
+    <h3>Set bonus</h3>
+    <div class="cg"><div class="cf"><label for="cset">Set</label><select id="cset"><option value="">No set</option>${GC.sets.map(t=>`<option value="${t.id}" ${t.id===CS.set?'selected':''}>${esc(t.n)}</option>`).join('')}</select></div>
+      <div class="cf"><label for="csetn">Pieces of it you wear</label><input id="csetn" type="number" min="1" max="10" value="${CS.setN}" ${CS.set?'':'disabled'}></div></div>
+    ${(()=>{if(!CS.set)return `<p class="fine">${100-GC.setNone}% of hub gear belongs to a set; ${GC.setNone}% has none.</p>`;const st=GC.sets.find(t=>t.id===CS.set),sg=CS.pas.some(x=>x.id==='9034')?1:0,n=CS.setN+sg;
+      return `<ul class="tot">${st.b.map(b=>`<li class="${n>=b.count?'':'off'}"><span>${b.count} pieces: ${esc(setBonusTxt(b.bucket))}</span><b>${n>=b.count?'Active':'Off'}</b></li>`).join('')}</ul>${sg?'<p class="fine">Supreme Good counts as one extra piece.</p>':''}`})()}
+    <h3>Cost to reach +${CS.str}</h3>
+    <p class="cost">${CS.str?`${fmt(ge)} gold and ${fmt(se)} ${esc(GC.matName.mat_enhance_stone)}s on average <span>(no failures: ${fmt(g0)} gold, ${fmt(s0)} stones)</span>`:'<span>Not sharpened.</span>'}</p>
+    ${ai>0?`<p class="cost">Ascension to ${esc(GC.rarityName[CS.rar])}: ${Object.entries(asc).map(([k,v])=>`${fmt(v)} ${esc(matN(k))}`).join(', ')} <span>(needs +${GC.ascend.min_strengthen} sharpening before each step)</span></p>`:''}
+    <p class="fine">Calculated from the game's gear tables. Each failed sharpening adds +${GC.str.fail}% to the next try; averages assume that bonus resets on success, and Enhancement Wards (which refund stones on a fail) are not counted. Rank seals are switched off in the current game files, so they are not included. Passive and set bonuses are shown separately and are not added to the totals above. Gear from the currently open dungeons (ranks F to D) is item level 1 to 26.</p>
+  </div>`;
+}
+function calcRender(){const el=$('calc');if(el)el.outerHTML=calcHTML()}
+function calcBind(){
+  $('wb').addEventListener('input',e=>{const t=e.target;if(!CS||!t.closest('#calc'))return;
+    if(t.id==='cs'){CS.str=+t.value;calcRender();const n=$('cs');if(n)n.focus();return}
+    if(t.dataset.pl!=null){CS.pas[+t.dataset.pl].lv=+t.value;const id=t.id;calcRender();const n=$(id);if(n)n.focus()}});
+  $('wb').addEventListener('change',e=>{const t=e.target;if(!CS||!t.closest('#calc'))return;
+    if(t.id==='cl'){CS.lvl=Math.max(1,Math.min(60,Math.round(+t.value||1)));fitLines()}
+    else if(t.id==='cr'){CS.rar=t.value;fitLines()}
+    else if(t.dataset.m!=null)CS.main[+t.dataset.m].k=t.value;
+    else if(t.dataset.ms!=null)CS.main[+t.dataset.ms].s=+t.value;
+    else if(t.dataset.e!=null)CS.ex[+t.dataset.e].k=t.value;
+    else if(t.dataset.et!=null)CS.ex[+t.dataset.et].t=+t.value;
+    else if(t.dataset.pa!=null){const x=CS.pas[+t.dataset.pa];x.id=t.value;const r=pasRange(x.id,x.t);x.lv=r[1]}
+    else if(t.dataset.pt!=null){const x=CS.pas[+t.dataset.pt];x.t=+t.value;const r=pasRange(x.id,x.t);x.lv=r[1]}
+    else if(t.id==='cset'){CS.set=t.value}
+    else if(t.id==='csetn'){CS.setN=Math.max(1,Math.min(10,Math.round(+t.value||1)))}
+    else return;
+    const id=t.id||null,ds=Object.entries(t.dataset)[0];calcRender();
+    const back=id?$(id):ds?document.querySelector(`#calc [data-${ds[0]}="${ds[1]}"]`):null;if(back)back.focus()});
+  $('wb').addEventListener('click',e=>{const b=e.target.closest('#calc [data-p]');if(!b||!CS)return;const p=b.dataset.p,path=ascPath(CS.it.rk);
+    if(p==='reset'){calcInit(CS.it)}
+    else{CS.lvl=p==='now'?26:60;CS.rar=path[path.length-1];fitLines();CS.str=strMax(CS.rar,CS.lvl);CS.main.forEach(m=>m.s=5);CS.ex.forEach(x=>x.t=4);CS.pas.forEach(x=>{x.t=4;x.lv=pasRange(x.id,4)[1]})}
+    calcRender()});
+}
+function openItem(i){
+  const it=ITEMS[i];if(!it)return;openIdx=i;
+  const parts=[it.f,it.g].filter((v,k,a)=>v&&a.indexOf(v)===k);
+  $('wb').innerHTML=(it.big?`<img class="art" src="${esc(it.big)}" alt="">`:'')+`<div class="hero" style="--rc:${RC(it.r,it.q)}">${it.big?'':ico(it,96)}<div><h2>${esc(it.n)}</h2>${it.rank?`<span class="tag" style="--rc:var(--cyan)">Rank ${esc(it.rank)} card</span>`:''}${it.r?`<span class="tag">${esc(it.r)}</span>`:''}${STARS(it.k)}</div></div>
+    <p class="meta">${parts.map(esc).join(' · ')}${it.s?`<br>${esc(it.s)}`:''}</p>
+    ${it.st&&it.st.length?`<h3>Stats</h3><ul class="stats">${it.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}
+    ${it.d?`<h3>Description</h3><p class="desc">${esc(it.d)}</p>`:''}
+    ${it.x?`<h3>${it.f==='Heroes'?'In short':'Note'}</h3><p class="desc">${esc(it.x)}</p>`:''}
+    ${(it.rel||[]).length?(()=>{let last='';return (it.rel).map(r=>(r.h!==last?(last=r.h,`<h3>${esc(r.h)}</h3>`):'')+`<div class="relr">${r.p?`<div class="ico" style="--rc:var(--line);${icoStyle(r,52)}"></div>`:''}<div><b>${esc(r.n)}</b>${r.d?`<p>${esc(r.d)}</p>`:''}</div></div>`).join('')})():''}${it.f==='Hub gear'&&GC?(calcInit(it),calcHTML()):''}`;
+  $('win').classList.add('open');$('win').setAttribute('aria-hidden','false');$('scrim').classList.add('on');
+  document.querySelectorAll('.slot[aria-current]').forEach(e=>e.removeAttribute('aria-current'));
+  const b=document.querySelector(`.slot[data-i="${i}"]`);if(b)b.setAttribute('aria-current','true');
+  $('x').focus();
+}
+function closeItem(){
+  $('win').classList.remove('open');$('win').setAttribute('aria-hidden','true');$('scrim').classList.remove('on');
+  const b=document.querySelector(`.slot[data-i="${openIdx}"]`);openIdx=-1;
+  document.querySelectorAll('.slot[aria-current]').forEach(e=>e.removeAttribute('aria-current'));
+  if(b)b.focus();
+}
+function refresh(){drawChips();drawGrid();save()}
+
+$('secs').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b)return;state.sec=b.dataset.sec;state.fam='';state.grp='';state.rar='';refresh()});
+$('fams').addEventListener('click',e=>{const b=e.target.closest('[data-fam]');if(!b)return;state.fam=b.dataset.fam;state.grp='';state.rar='';refresh()});
+$('rars').addEventListener('click',e=>{const b=e.target.closest('[data-rar]');if(!b)return;state.rar=b.dataset.rar;refresh()});
+$('grp').addEventListener('change',e=>{state.grp=e.target.value;refresh()});
+$('sort').addEventListener('change',e=>{state.sort=e.target.value;refresh()});
+let tq;$('q').addEventListener('input',e=>{clearTimeout(tq);tq=setTimeout(()=>{state.q=e.target.value;drawGrid()},120)});
+$('clear').addEventListener('click',()=>{state={q:'',sec:'',fam:'',grp:'',rar:'',sort:'game'};$('q').value='';refresh()});
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.slot');if(b)openItem(+b.dataset.i)});
+$('x').addEventListener('click',closeItem);
+$('scrim').addEventListener('click',closeItem);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openIdx>=0)closeItem()});
+
+fetch('items.json').then(r=>{
+  if(!r.ok)throw new Error(r.status);
+  return r.json();
+}).then(d=>{
+  META=d.meta;GC=d.gear||null;calcBind();
+  const fo=f=>famOrder.indexOf(f);
+  ITEMS=d.items.map(it=>({...it,st:it.st||[]})).sort((a,b)=>fo(a.f)-fo(b.f));
+  ITEMS.forEach((it,i)=>{it._i=i;it._fo=fo(it.f);it._t=[it.n,it.g,it.f,it.r,it.s,it.d,it.x,...it.st,...(it.rel||[]).map(r=>r.n)].filter(Boolean).join(' ').toLowerCase()});
+  if(state.sec&&!SECS.includes(state.sec))state.sec='';
+  if(state.fam&&!ITEMS.some(i=>i.f===state.fam))state.fam='';
+  $('total').textContent=ITEMS.length;$('loading').remove();refresh();
+}).catch(err=>{$('loading').textContent='The item list could not load. Reload the page to try again.'});
+}
+</script>
+</body>
+</html>
