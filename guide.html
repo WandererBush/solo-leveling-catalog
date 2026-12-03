@@ -2906,34 +2906,299 @@ Stones</td>
 </tr>
 </tbody>
 </table>
-<h1 id="g-spending-your-points">Spending your points</h1>
-<p>Put most points into your main stat, because it is the only stat that
-feeds attack, Q, W and your ultimate at the same time. This advice
-follows from the formulas above; it was not tested in matches.</p>
-<p><strong>Physical heroes</strong></p>
+<h1 id="g-stat-points-strength-and-intelligence-dumps">Stat points:
+Strength and Intelligence dumps</h1>
+<p>Short version: <strong>put every point into your main stat.</strong>
+Strength if you play a physical hero, Intelligence if you play a mage.
+Below is why, with the actual numbers from the game files, and the few
+cases where you might do something else. This follows from the formulas;
+it was not tested in matches.</p>
+<h2 id="g-where-your-points-come-from">Where your points come from</h2>
+<ul>
+<li><strong>5 points per Hunter level</strong>, up to Hunter level 100,
+so <strong>500 points</strong> in total. Hunter level and points belong
+to your account, not to one hero.</li>
+<li><strong>Every menu stat starts at 10</strong> before you spend
+anything.</li>
+<li><strong>Rank titles add to all five stats at once:</strong> E +5, D
++10, C +15, B +20, A +25, S +30, National +40, Monarch +50. They stack,
+so a Hunter 50 player has +75 in every stat and a Hunter 100 player has
++195.</li>
+<li><strong>Respec costs 2,500 gold.</strong> If you switch between a
+physical hero and a mage, respec.</li>
+</ul>
+<h2 id="g-what-one-point-actually-does">What one point actually does</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Point in</th>
+<th>Gives</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Strength</td>
+<td>+2 core Strength</td>
+</tr>
+<tr class="even">
+<td>Intelligence</td>
+<td>+2 core Intelligence</td>
+</tr>
+<tr class="odd">
+<td>Agility</td>
+<td>+0.2 attack speed, +1 crit rating</td>
+</tr>
+<tr class="even">
+<td>Perception</td>
+<td>+0.1% crit damage, +1 accuracy rating</td>
+</tr>
+<tr class="odd">
+<td>Vitality</td>
+<td>+2 Physique (= +4 HP), +0.4 defense</td>
+</tr>
+</tbody>
+</table>
+<p><strong>How core Strength or Intelligence is built</strong> (straight
+from the game’s attribute code):</p>
+<blockquote>
+<p><strong>main stat = (level growth + points × 2 + flat bonuses) × (1 +
+main stat %) × (1 + Str/Int % I) × (1 + Str/Int % II) × (1 + Str/Int %
+III) × (1 + all attributes %)</strong></p>
+</blockquote>
+<blockquote>
+<p><strong>attack = main stat × your attack % bonuses</strong></p>
+</blockquote>
+<p>Two things follow from this:</p>
 <ol type="1">
-<li><strong>Strength</strong>: your main stat. It raises attack, Q (15×
-main stat), physical W skills and ultimate procs.</li>
-<li><strong>Agility</strong>: attack speed and crit chance. Crit rating
-has diminishing returns, so the first few hundred points are worth the
-most (500 rating = 20% crit, 1,000 = 30%).</li>
-<li><strong>Vitality</strong>: 4 HP and 0.4 defense per point. Defense
-is strongest early (100 defense already cuts damage taken to
-62.5%).</li>
-<li><strong>Perception</strong>: only +0.1% crit damage per point (100
-points = +10%). Worth it late, once your crit chance is high.</li>
+<li><strong>Your points get multiplied by every % bonus you
+collect.</strong> The more Strength % or Intelligence % you get from
+gear, relics, Mana Circuits, boons and your ultimate, the more each
+point you already spent is worth. A dump never “falls off”; it scales
+with everything else.</li>
+<li><strong>Only the main stat becomes attack.</strong> For a physical
+hero attack = Strength, for a mage attack = Intelligence (mage
+auto-attacks use Intelligence too). The other one adds <strong>0 attack,
+0 to Q and 0 to your W</strong>.</li>
 </ol>
-<p><strong>Mages</strong></p>
+<h2 id="g-what-your-main-stat-feeds">What your main stat feeds</h2>
+<table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Main stat</th>
+<th>Off stat (Int on a physical, Str on a mage)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Attack and auto-attacks</td>
+<td>1 attack per point of main stat</td>
+<td>Nothing</td>
+</tr>
+<tr class="even">
+<td>Q</td>
+<td>15 × main stat per cast</td>
+<td>Nothing</td>
+</tr>
+<tr class="odd">
+<td>W</td>
+<td>All W skills of your school</td>
+<td>Only universal W skills tied to that stat</td>
+</tr>
+<tr class="even">
+<td>Ultimate procs</td>
+<td>Yes (they scale off Vitality + Strength + Intelligence)</td>
+<td>Yes, the same amount</td>
+</tr>
+</tbody>
+</table>
+<p>So an off-stat point only ever helps your ultimate’s proc damage,
+which is one damage source out of four. A main stat point helps all
+four.</p>
+<h2 id="g-main-stat-vs-the-other-stats-in-numbers">Main stat vs the other
+stats, in numbers</h2>
+<p><strong>Strength (or Intelligence) vs Agility.</strong> One main stat
+point raises your attack by <strong>2 ÷ (your main stat before %
+bonuses)</strong>. One Agility point raises your auto-attack speed by
+<strong>0.2 ÷ (your attack speed)</strong>, plus 1 crit rating, which at
+low ratings is worth about 0.03% damage.</p>
+<p>With 150 attack speed (no attack speed gear):</p>
+<table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Main stat before % bonuses</th>
+<th>One main stat point</th>
+<th>One Agility point (autos only)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>300</td>
+<td>+0.67% attack</td>
+<td>+0.13%</td>
+</tr>
+<tr class="even">
+<td>600</td>
+<td>+0.33%</td>
+<td>+0.13%</td>
+</tr>
+<tr class="odd">
+<td>1,000</td>
+<td>+0.20%</td>
+<td>+0.13%</td>
+</tr>
+<tr class="even">
+<td>1,500</td>
+<td>+0.13%</td>
+<td>+0.13%</td>
+</tr>
+<tr class="odd">
+<td>3,000</td>
+<td>+0.07%</td>
+<td>+0.13%</td>
+</tr>
+</tbody>
+</table>
+<p>The main stat point also raises your Q, W and ultimate procs, while
+Agility only speeds up auto-attacks. So main stat wins until your main
+stat (before % bonuses) is far past about 10 × your attack speed, and
+even then only for builds that live on auto-attacks.</p>
+<p><strong>Vitality</strong> gives 4 HP and 0.4 defense per point. That
+is a lot early (100 defense already cuts the damage you take to 62.5%)
+and very little once gear gives you thousands of HP. Use it as a fix
+when you die too fast, not as a plan.</p>
+<p><strong>Perception</strong> gives +0.1% crit damage per point (100
+points = +10%). Only worth anything once your crit chance is already
+high from gear.</p>
+<h2 id="g-example-hunter-level-50">Example: Hunter level 50</h2>
+<p>At Hunter 50 you have 250 points, and every stat sits at 85 before
+spending (10 base + 75 from titles).</p>
+<table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Full dump (250 into main stat)</th>
+<th>Split (150 main / 50 Agility / 50 Vitality)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Main stat from your menu</td>
+<td>335 → <strong>+670 core</strong></td>
+<td>235 → +470 core</td>
+</tr>
+<tr class="even">
+<td>Q damage from those points</td>
+<td><strong>+10,050</strong> per cast</td>
+<td>+7,050 per cast</td>
+</tr>
+<tr class="odd">
+<td>Attack speed from Agility</td>
+<td>+17</td>
+<td>+27 (about 6% faster autos at 150 attack speed)</td>
+</tr>
+<tr class="even">
+<td>Crit rating from Agility</td>
+<td>85 (about 5.2% crit)</td>
+<td>135 (about 7.6% crit)</td>
+</tr>
+<tr class="odd">
+<td>HP / defense from Vitality</td>
+<td>+340 HP / +34 def</td>
+<td>+540 HP / +54 def</td>
+</tr>
+</tbody>
+</table>
+<p>The full dump has <strong>43% more main stat from points</strong>,
+and that gap grows with every % bonus you pick up. The split buys about
+6% faster autos, a little over 1% more crit damage on average, and 200
+HP.</p>
+<h2 id="g-physical-heroes-the-strength-dump">Physical heroes: the Strength
+dump</h2>
+<p>Legion Commander, Juggernaut, Sven, Ember Spirit, Sniper, Windranger,
+Monkey King and Phantom Assassin.</p>
 <ol type="1">
-<li><strong>Intelligence</strong>: your main stat, same reasons as
-Strength for physical heroes.</li>
-<li><strong>Vitality</strong>: mages fight at range but have the same HP
-formula as everyone.</li>
-<li><strong>Agility</strong>: still useful, since your auto-attacks also
-scale off Intelligence.</li>
+<li><strong>All points into Strength.</strong></li>
+<li>If you keep dying early, move 20 to 40 points into
+<strong>Vitality</strong> until your gear catches up, then respec.</li>
+<li>Only consider <strong>Agility</strong> late, on an auto-attack
+build, once your Strength is huge and your attack speed is low.</li>
+<li><strong>Never put points in Intelligence.</strong></li>
 </ol>
-<p><strong>What to skip</strong>: Strength on a mage and Intelligence on
-a physical hero. An off-stat adds nothing to attack, Q or W; its only
-payoff is a small share of ultimate damage.</p>
-<p><strong>Respec</strong>: resetting all points costs 2,500 gold, so it
-is cheap to try a build and change it.</p>
+<p>What stacks with it:</p>
+<ul>
+<li><strong>Ultimate:</strong> Dragon’s Fear gives +10% Strength as a
+passive.</li>
+<li><strong>Mana Circuits:</strong> pick the Strength build (see Mana
+Circuits builds).</li>
+<li><strong>Mentor boons:</strong> Crystal Gem (+8% main attribute),
+Tome of Knowledge (+1 Strength and +1 Intelligence per second; only the
+Strength half helps you), Magic Crystal and Awakening Stone (+all
+attributes).</li>
+<li><strong>Blacksmith:</strong> the Main Attribute line.</li>
+<li><strong>Companions:</strong> Monkey Warrior, Elemental Pandas and
+Forge Spirit give flat main attribute.</li>
+<li><strong>W skills:</strong> physical school skills, plus the
+universal Backstab, Frost Shield, Arcane Supremacy and Hand of God
+(these scale off Strength).</li>
+</ul>
+<h2 id="g-mages-the-intelligence-dump">Mages: the Intelligence dump</h2>
+<p>Zeus, Venomancer, Crystal Maiden, Oracle, Lina and Hoodwink.</p>
+<ol type="1">
+<li><strong>All points into Intelligence.</strong> It is your attack,
+your auto-attacks, your Q and your W at once.</li>
+<li>Same Vitality fix as above if you die too fast.</li>
+<li><strong>Never put points in Strength.</strong></li>
+</ol>
+<p>What stacks with it:</p>
+<ul>
+<li><strong>Ultimate:</strong> Ruler’s Authority gives % Intelligence
+and damage as a passive.</li>
+<li><strong>Mana Circuits:</strong> pick the Intelligence build.</li>
+<li><strong>Mentor boons, Blacksmith and companions:</strong> the same
+main attribute options as physical heroes all work on Intelligence too
+(they boost whatever your main stat is).</li>
+<li><strong>W skills:</strong> magic school skills, plus the universal
+Anchor Smash and Bloodlust (these scale off Intelligence).</li>
+</ul>
+<h2 id="g-traps">Traps</h2>
+<ul>
+<li><strong>Wrong universal W:</strong> Backstab, Frost Shield, Arcane
+Supremacy and Hand of God scale off Strength even on a mage. Anchor
+Smash and Bloodlust scale off Intelligence even on a physical hero. Pick
+the ones that match your dump.</li>
+<li><strong>Hybrid splits:</strong> half Strength, half Intelligence
+feeds your ultimate procs and nothing else. It is the weakest possible
+spread.</li>
+<li><strong>Forgetting to respec:</strong> your points are account-wide.
+Playing a mage on a Strength dump means your attack comes only from
+levels and gear.</li>
+<li><strong>Dragon’s Fear on a mage:</strong> its +10% Strength does
+nothing for a mage’s attack, Q or W; Ruler’s Authority is the mage
+pick.</li>
+</ul>
+<h2 id="g-checklist">Checklist</h2>
+<ol type="1">
+<li>Physical hero → Strength. Mage → Intelligence. Everything goes
+there.</li>
+<li>Dying? Borrow 20 to 40 points for Vitality, take them back
+later.</li>
+<li>Match your Mana Circuits build, ultimate and universal W to the same
+stat.</li>
+<li>Switching class? Pay the 2,500 gold respec.</li>
+</ol>
