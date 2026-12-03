@@ -7,6 +7,7 @@ It lists 1,152 entries across four sections:
 - **Heroes**: all 14, with class, main stat, Q skill, native companions and Hero Archive weapons
 - **Skills**: combat skills (W), ultimates (R) and techniques
 - **Items**: hub gear (with an upgrade calculator), relics, antiquities, materials, currencies, match items and Anvil-forged items
+- **Guide**: an illustrated guide to the game's mechanics, from stats and formulas to progression and paying for power
 - **World**: companions, bosses, Monster Fury affixes, dungeon cards, boons and Mastery runes
 
 All names, numbers and pictures come from the game's workshop files, version of 12/01/2026. A later patch may change them.

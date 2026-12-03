@@ -95,7 +95,44 @@ main{max-width:1440px;margin:0 auto;padding:18px max(4vw,16px) 40px}
 .loading{padding:60px 0;text-align:center;color:var(--mute)}
 .note{margin-top:28px;color:var(--mute);font-size:13px;max-width:80ch}
 </style>
+<style>
+body.guidemode .search,body.guidemode #grp,body.guidemode #sort,body.guidemode #fams,body.guidemode #rars,body.guidemode #clear,body.guidemode .count{display:none}
+#guide{max-width:880px;margin:0 auto;padding:6px max(4vw,16px) 60px}
+#guide .toc{display:flex;gap:6px;overflow-x:auto;padding:4px 0 14px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+#guide .toc a{flex:none;color:var(--ink);text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;white-space:nowrap}
+#guide .toc a:hover{border-color:var(--cyan)}
+#guide h1{font-size:clamp(28px,3.4vw,38px);margin:42px 0 12px;color:var(--ink);scroll-margin-top:180px}
+#guide h2{font-size:24px;margin:28px 0 10px;color:var(--cyan);scroll-margin-top:180px}
+#guide p,#guide li{font-size:16.5px;max-width:72ch}
+#guide li{margin:4px 0}
+#guide strong{color:#fff}
+#guide blockquote{margin:14px 0;padding:12px 16px;background:var(--panel2);border-left:3px solid var(--cyan);border-radius:8px;font-family:Rajdhani,sans-serif;font-size:20px}
+#guide blockquote p{margin:0}
+#guide .scroll{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+#guide table{border-collapse:collapse;width:100%;font-size:14.5px}
+#guide th{text-align:left;font-weight:600;color:var(--mute);background:var(--panel2);padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+#guide td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+#guide tr:last-child td{border-bottom:0}
+.gref{display:inline-flex;align-items:center;gap:7px;border:0;background:none;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:left;vertical-align:middle}
+.gref .ico{width:28px;height:28px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--rc);flex:none}
+.gref span{border-bottom:1px dotted var(--mute)}
+.gref:hover span{color:var(--cyan);border-color:var(--cyan)}
+li .gref{margin:2px 4px 2px 0}
+.gfig{margin:16px 0 22px}
+.gfig figcaption{color:var(--mute);font-size:13px;margin-top:8px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.gal.gart{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+.gc{border:1px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel));border-radius:12px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;color:inherit;font:inherit;text-align:center;min-height:44px}
+.gc:hover{border-color:var(--cyan)}
+.gc .ico{width:64px;height:64px}
+.gc b{font-size:12.5px;font-weight:500;line-height:1.25}
+.gc.pic{padding:0;overflow:hidden;position:relative;aspect-ratio:2/3;justify-content:flex-end}
+.gc.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.gc.pic b{position:relative;width:100%;padding:24px 6px 8px;background:linear-gradient(transparent,rgba(8,6,20,.92));font-size:13px;font-weight:600}
+.gc.pic small{position:relative;width:100%;margin-top:-8px;padding:0 6px 8px;background:rgba(8,6,20,.92);color:var(--cyan);font-size:11px}
+</style>
 <main>
+  <article id="guide" hidden><p class="loading">Loading the guide…</p></article>
   <div class="grid" id="grid" aria-label="Items"></div>
   <div class="loading" id="loading">Loading items…</div>
   <div class="empty" id="empty" hidden>No items match. Try fewer filters.</div>
@@ -177,6 +214,7 @@ function ico(it,size,cls){
              :`<div class="ico none ${cls||''}" aria-hidden="true">no art</div>`;
 }
 const SECS=['Heroes','Skills','Items','World'];
+let GUIDE=null;
 const famOrder=['Heroes','Combat skills (W)','Ultimates (R)','Techniques','Hub gear','Relics','Antiquities','Hero Archive','Materials','Currencies','Match items','Anvil-forged','Companions','Bosses','Monster Fury affixes','Dungeon cards','Boons','Mastery runes'];
 
 function filtered(){
@@ -191,7 +229,7 @@ function filtered(){
 }
 function drawChips(){
   const sc={};ITEMS.forEach(i=>sc[i.sec]=(sc[i.sec]||0)+1);
-  $('secs').innerHTML=[['',ITEMS.length,'Everything'],...SECS.filter(x=>sc[x]).map(x=>[x,sc[x],x])].map(([v,n,l])=>`<button class="sec" type="button" role="tab" data-sec="${esc(v)}" aria-selected="${state.sec===v}">${esc(l)}<small>${n}</small></button>`).join('');
+  $('secs').innerHTML=[['Guide','','Guide'],['',ITEMS.length,'Everything'],...SECS.filter(x=>sc[x]).map(x=>[x,sc[x],x])].map(([v,n,l])=>`<button class="sec" type="button" role="tab" data-sec="${esc(v)}" aria-selected="${state.sec===v}">${esc(l)}${n!==''?`<small>${n}</small>`:''}</button>`).join('');
   const inSec=ITEMS.filter(i=>!state.sec||i.sec===state.sec);
   const cnt={};inSec.forEach(i=>cnt[i.f]=(cnt[i.f]||0)+1);
   if(state.fam&&!cnt[state.fam])state.fam='';
@@ -332,6 +370,33 @@ function calcBind(){
     else{CS.lvl=p==='now'?26:60;CS.rar=path[path.length-1];fitLines();CS.str=strMax(CS.rar,CS.lvl);CS.main.forEach(m=>m.s=5);CS.ex.forEach(x=>x.t=4);CS.pas.forEach(x=>{x.t=4;x.lv=pasRange(x.id,4)[1]})}
     calcRender()});
 }
+
+function findItem(n,f){return ITEMS.find(i=>i.n===n&&(!f||i.f===f))||ITEMS.find(i=>i.n===n)}
+function showGuide(){
+  const box=$('guide');
+  if(GUIDE){return}
+  GUIDE='loading';
+  fetch('guide.html').then(r=>{if(!r.ok)throw 0;return r.text()}).then(h=>{
+    GUIDE=h;
+    const tmp=document.createElement('div');tmp.innerHTML=h;
+    tmp.querySelectorAll('table').forEach(t=>{const w=document.createElement('div');w.className='scroll';t.replaceWith(w);w.appendChild(t)});
+    tmp.querySelectorAll('.ref').forEach(sp=>{const it=findItem(sp.dataset.n,sp.dataset.f);if(!it)return;
+      const b=document.createElement('button');b.type='button';b.className='gref';b.dataset.i=it._i;b.style.setProperty('--rc',RC(it.r,it.q));
+      b.innerHTML=(it.p?`<i class="ico" style="${icoStyle(it,28)}"></i>`:'')+`<span>${esc(sp.textContent)}</span>`;sp.replaceWith(b)});
+    tmp.querySelectorAll('.gal').forEach(g=>{
+      let list=ITEMS.filter(i=>i.f===g.dataset.f);
+      if(g.dataset.n){const want=g.dataset.n.split('|');list=want.map(n=>list.find(i=>i.n===n)).filter(Boolean)}
+      if(g.dataset.max)list=list.slice(0,+g.dataset.max);
+      const art=g.dataset.art==='1';if(art)g.classList.add('gart');
+      g.innerHTML=list.map(it=>art&&it.big
+        ?`<button type="button" class="gc pic" data-i="${it._i}"><img src="${esc(it.big)}" alt="" loading="lazy"><b>${esc(it.n)}</b><small>Rank ${esc(it.rank||'')}</small></button>`
+        :`<button type="button" class="gc" data-i="${it._i}" style="--rc:${RC(it.r,it.q)}">${ico(it,64)}<b>${esc(it.n)}</b></button>`).join('')});
+    const hs=[...tmp.querySelectorAll('h1')];
+    box.innerHTML=`<nav class="toc" aria-label="Guide sections">${hs.map(x=>`<a href="#${x.id}">${esc(x.textContent)}</a>`).join('')}</nav>`;
+    box.append(...tmp.childNodes);
+  }).catch(()=>{GUIDE=null;box.innerHTML='<p class="loading">The guide could not load. Reload the page to try again.</p>'});
+}
+$('guide').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)openItem(+b.dataset.i)});
 function openItem(i){
   const it=ITEMS[i];if(!it)return;openIdx=i;
   const parts=[it.f,it.g].filter((v,k,a)=>v&&a.indexOf(v)===k);
@@ -352,7 +417,7 @@ function closeItem(){
   document.querySelectorAll('.slot[aria-current]').forEach(e=>e.removeAttribute('aria-current'));
   if(b)b.focus();
 }
-function refresh(){drawChips();drawGrid();save()}
+function refresh(){drawChips();const g=state.sec==='Guide';document.body.classList.toggle('guidemode',g);$('guide').hidden=!g;$('grid').hidden=g;document.querySelector('main .note').hidden=g;if(g){$('empty').hidden=true;showGuide()}else drawGrid();save()}
 
 $('secs').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b)return;state.sec=b.dataset.sec;state.fam='';state.grp='';state.rar='';refresh()});
 $('fams').addEventListener('click',e=>{const b=e.target.closest('[data-fam]');if(!b)return;state.fam=b.dataset.fam;state.grp='';state.rar='';refresh()});
@@ -374,7 +439,7 @@ fetch('items.json').then(r=>{
   const fo=f=>famOrder.indexOf(f);
   ITEMS=d.items.map(it=>({...it,st:it.st||[]})).sort((a,b)=>fo(a.f)-fo(b.f));
   ITEMS.forEach((it,i)=>{it._i=i;it._fo=fo(it.f);it._t=[it.n,it.g,it.f,it.r,it.s,it.d,it.x,...it.st,...(it.rel||[]).map(r=>r.n)].filter(Boolean).join(' ').toLowerCase()});
-  if(state.sec&&!SECS.includes(state.sec))state.sec='';
+  if(state.sec&&state.sec!=='Guide'&&!SECS.includes(state.sec))state.sec='';
   if(state.fam&&!ITEMS.some(i=>i.f===state.fam))state.fam='';
   $('total').textContent=ITEMS.length;$('loading').remove();refresh();
 }).catch(err=>{$('loading').textContent='The item list could not load. Reload the page to try again.'});
