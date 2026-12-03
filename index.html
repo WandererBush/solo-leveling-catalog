@@ -118,6 +118,23 @@ body.guidemode .search,body.guidemode #grp,body.guidemode #sort,body.guidemode #
 .gref span{border-bottom:1px dotted var(--mute)}
 .gref:hover span{color:var(--cyan);border-color:var(--cyan)}
 li .gref{margin:2px 4px 2px 0}
+.mcplan{margin:18px 0 24px;border:1px solid var(--violet);border-radius:14px;padding:16px;background:rgba(139,108,255,.07)}
+.mcplan h3{margin:0 0 10px;font:700 22px/1.1 Rajdhani,sans-serif;color:var(--ink)}
+.mcrow{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}
+.mcrow label{display:block;font-size:12px;color:var(--mute);margin-bottom:4px}
+.mcrow input{width:170px;min-height:44px;font-size:16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--panel);min-height:44px;padding:0 16px;cursor:pointer;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--violet);color:#fff}
+.mcbars{display:grid;gap:8px}
+.mcb{display:grid;grid-template-columns:110px minmax(0,1fr) 110px;gap:10px;align-items:center;font-size:14px}
+.mcb .tr{height:12px;background:var(--panel);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.mcb .fl{height:100%;background:linear-gradient(90deg,var(--violet),var(--cyan))}
+.mcb b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mcb.skip{opacity:.4}
+.mcnext{margin:12px 0 0;font-size:15px}
+.mcnext b{color:var(--cyan)}
+@media(max-width:600px){.mcb{grid-template-columns:86px minmax(0,1fr) 92px;font-size:13px}}
 .gfig{margin:16px 0 22px}
 .gfig.mc{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:16px;align-items:center;background:radial-gradient(circle at 18% 50%,#2a1f6b,transparent 60%);border:1px solid var(--line);border-radius:14px;padding:14px}
 .mcart{width:100%;height:auto;display:block}
@@ -374,6 +391,36 @@ function calcBind(){
     calcRender()});
 }
 
+
+const MC={cost:[300,600,900,1200,2000],
+  ch:{strength:{n:'Strength',per:[1.5,2.5,4,6,9],u:'% Strength'},intelligence:{n:'Mind',per:[1.5,2.5,4,6,9],u:'% Intelligence'},
+      shadow:{n:'Shadow',per:[1.5,2.5,4,6,9],u:'% damage'},vitality:{n:'Vitality',per:[1.5,2.5,4,6,9],u:'% Vitality'},
+      agility:{n:'Agility',per:[1,2,3,4,5],u:' attack speed'},perception:{n:'Perception',per:[2,3,4,5,6],u:' accuracy'}},
+  order:{fighter:['strength','shadow','agility','vitality','perception'],mage:['intelligence','shadow','vitality','agility','perception']},
+  skip:{fighter:'intelligence',mage:'strength'}};
+let MCS={cls:'fighter',ess:25000};
+try{Object.assign(MCS,JSON.parse(localStorage.getItem('slmc')||'{}'))}catch(e){}
+function mcPlan(){
+  const box=document.getElementById('mcplan');if(!box)return;
+  let left=Math.max(0,Math.floor(+MCS.ess||0));const res={};let next=null;
+  for(const c of MC.order[MCS.cls]){res[c]={v:0,spent:0};
+    for(let p=0;p<5;p++)for(let l=0;l<5;l++){const k=MC.cost[p];
+      if(left>=k&&!next){left-=k;res[c].v+=MC.ch[c].per[p];res[c].spent+=k}
+      else if(!next){next={c,p:p+1,l:l+1,k}}}}
+  const fmtN=v=>Number.isInteger(v)?v.toLocaleString('en-US'):v.toFixed(1);
+  const rows=[...MC.order[MCS.cls],MC.skip[MCS.cls]].map(c=>{const d=MC.ch[c],max=d.per.reduce((a,b)=>a+b)*5,r=res[c];
+    if(!r)return `<div class="mcb skip"><span>${d.n}</span><div class="tr"></div><b>skip</b></div>`;
+    return `<div class="mcb"><span>${d.n}</span><div class="tr"><div class="fl" style="width:${(r.v/max*100).toFixed(1)}%"></div></div><b>+${fmtN(r.v)}${d.u.startsWith('%')?'%':''}${d.u.startsWith('%')?'':d.u.replace(' attack speed',' AS').replace(' accuracy',' acc.')}</b></div>`}).join('');
+  box.innerHTML=`<h3>Mana Circuits planner</h3>
+    <div class="mcrow"><div><label>Your class</label><div class="seg" role="group" aria-label="Class">
+      <button type="button" data-mc="fighter" aria-pressed="${MCS.cls==='fighter'}">Fighter</button><button type="button" data-mc="mage" aria-pressed="${MCS.cls==='mage'}">Mage</button></div></div>
+      <div><label for="mcess">Mana Essence to spend</label><input id="mcess" type="number" min="0" step="100" value="${MCS.ess}"></div></div>
+    <div class="mcbars">${rows}</div>
+    <p class="mcnext">${next?`Next buy: <b>${MC.ch[next.c].n} point ${next.p}, level ${next.l}</b> for ${next.k.toLocaleString('en-US')} essence. Left over: ${left.toLocaleString('en-US')}.`:`Every channel in this build is full. Left over: ${left.toLocaleString('en-US')}.`}</p>
+    <p class="fine" style="margin:6px 0 0">Follows the build order above: each channel is filled point by point before the next. Totals are from points only; stones add on top.</p>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mc]');if(!b)return;MCS.cls=b.dataset.mc;try{localStorage.setItem('slmc',JSON.stringify(MCS))}catch(x){}mcPlan()});
+document.addEventListener('change',e=>{if(e.target.id!=='mcess')return;MCS.ess=Math.max(0,Math.round(+e.target.value||0));try{localStorage.setItem('slmc',JSON.stringify(MCS))}catch(x){}mcPlan();const i=document.getElementById('mcess');if(i)i.focus()});
 function findItem(n,f){return ITEMS.find(i=>i.n===n&&(!f||i.f===f))||ITEMS.find(i=>i.n===n)}
 function showGuide(){
   const box=$('guide');
@@ -397,6 +444,7 @@ function showGuide(){
     const hs=[...tmp.querySelectorAll('h1')];
     box.innerHTML=`<nav class="toc" aria-label="Guide sections">${hs.map(x=>`<a href="#${x.id}">${esc(x.textContent)}</a>`).join('')}</nav>`;
     box.append(...tmp.childNodes);
+    mcPlan();
   }).catch(()=>{GUIDE=null;box.innerHTML='<p class="loading">The guide could not load. Reload the page to try again.</p>'});
 }
 $('guide').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)openItem(+b.dataset.i)});
