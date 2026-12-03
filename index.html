@@ -31,6 +31,8 @@ button,input,select{font:inherit;color:inherit}
 .offn{border:1px solid #e5484d;background:rgba(229,72,77,.12);color:#ffd9da;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px;line-height:1.5}.offn b{color:#ff7a7e}
 .off{display:inline-block;background:#e5484d;color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px;text-transform:uppercase;letter-spacing:.02em}
 .offp{border-left:3px solid #e5484d;background:rgba(229,72,77,.08);padding:8px 12px;border-radius:0 8px 8px 0}
+.offchip{border-color:#e5484d!important;color:#ffb3b5}.offchip[aria-pressed=true]{background:#e5484d!important;color:#fff}.offchip small{color:inherit;opacity:.8}
+#offs{display:inline-flex;gap:8px}
 </style>
 </head>
 <body>
@@ -81,7 +83,7 @@ select{background:var(--panel);border:1px solid var(--line);border-radius:10px;m
     </div>
     <div class="secs" id="secs" role="tablist" aria-label="Section"></div>
     <div class="chips" id="fams" role="group" aria-label="Type"></div>
-    <div class="row"><div class="chips" id="rars" role="group" aria-label="Rarity"></div><button class="clear" id="clear" type="button">Clear filters</button></div>
+    <div class="row"><div class="chips" id="rars" role="group" aria-label="Rarity"></div><div class="chips" id="offs" role="group" aria-label="Availability"></div><button class="clear" id="clear" type="button">Clear filters</button></div>
   </div>
 </nav>
 
@@ -106,7 +108,7 @@ main{max-width:1440px;margin:0 auto;padding:18px max(4vw,16px) 40px}
 .note{margin-top:28px;color:var(--mute);font-size:13px;max-width:80ch}
 </style>
 <style>
-body.guidemode .search,body.guidemode #grp,body.guidemode #sort,body.guidemode #fams,body.guidemode #rars,body.guidemode #clear,body.guidemode .count{display:none}
+body.guidemode .search,body.guidemode #grp,body.guidemode #sort,body.guidemode #fams,body.guidemode #rars,body.guidemode #offs,body.guidemode #clear,body.guidemode .count{display:none}
 #guide{max-width:880px;margin:0 auto;padding:6px max(4vw,16px) 60px}
 #guide .toc{display:flex;gap:6px;overflow-x:auto;padding:4px 0 14px;margin-bottom:6px;border-bottom:1px solid var(--line)}
 #guide .toc a{flex:none;color:var(--ink);text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;white-space:nowrap}
@@ -230,7 +232,7 @@ const RC=(r,q)=>q&&QC[q]?`var(--r-${QC[q]})`:r?`var(--r-${r.toLowerCase()})`:'va
 const STARS=k=>k?`<span class="stars" aria-label="${k} stars">${'★'.repeat(k)}</span>`:'';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
-let ITEMS=[],META=null,GC=null,state={q:'',sec:'',fam:'',grp:'',rar:'',sort:'game'},openIdx=-1;
+let ITEMS=[],META=null,GC=null,state={q:'',sec:'',fam:'',grp:'',rar:'',off:'',sort:'game'},openIdx=-1;
 try{const s=JSON.parse(localStorage.getItem('slcat')||'{}');Object.assign(state,s)}catch(e){}
 const save=()=>{try{localStorage.setItem('slcat',JSON.stringify({sec:state.sec,fam:state.fam,sort:state.sort}))}catch(e){}};
 
@@ -249,7 +251,7 @@ const famOrder=['Heroes','Combat skills (W)','Ultimates (R)','Techniques','Hub g
 
 function filtered(){
   const q=state.q.trim().toLowerCase();
-  let out=ITEMS.filter(it=>(!state.sec||it.sec===state.sec)&&(!state.fam||it.f===state.fam)&&(!state.grp||it.g===state.grp)&&(!state.rar||it.r===state.rar)
+  let out=ITEMS.filter(it=>(!state.sec||it.sec===state.sec)&&(!state.fam||it.f===state.fam)&&(!state.grp||it.g===state.grp)&&(!state.rar||it.r===state.rar)&&(!state.off||(state.off==='off'?it.off:it.part))
     &&(!q||it._t.includes(q)));
   const hubT=it=>it.f==='Hub gear'?RAR.indexOf(it.r):0;
   if(state.sort==='game')out=[...out].sort((a,b)=>(a._fo-b._fo)||(hubT(a)-hubT(b))||((a.k||0)-(b.k||0))||(a._i-b._i));
@@ -272,6 +274,9 @@ function drawChips(){
   const rs=RAR.filter(r=>pool.some(i=>i.r===r));
   if(state.rar&&!rs.includes(state.rar))state.rar='';
   $('rars').innerHTML=rs.length?[['','Any rarity'],...rs.map(r=>[r,r])].map(([v,l])=>`<button class="chip" type="button" data-rar="${esc(v)}" aria-pressed="${state.rar===v}">${v?`<i class="rar" style="background:${RC(v)}"></i>`:''}${esc(l)}</button>`).join(''):'';
+  const no=pool.filter(i=>i.off).length,np=pool.filter(i=>i.part).length;
+  if(state.off==='off'&&!no||state.off==='part'&&!np)state.off='';
+  $('offs').innerHTML=(no?`<button class="chip offchip" type="button" data-off="off" aria-pressed="${state.off==='off'}">Not in game only<small>${no}</small></button>`:'')+(np?`<button class="chip offchip" type="button" data-off="part" aria-pressed="${state.off==='part'}">Partly inactive<small>${np}</small></button>`:'');
   $('sort').value=state.sort;
 }
 function drawGrid(){
@@ -519,11 +524,12 @@ function refresh(){drawChips();const g=state.sec==='Guide';document.body.classLi
 
 $('secs').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b)return;state.sec=b.dataset.sec;state.fam='';state.grp='';state.rar='';refresh()});
 $('fams').addEventListener('click',e=>{const b=e.target.closest('[data-fam]');if(!b)return;state.fam=b.dataset.fam;state.grp='';state.rar='';refresh()});
+$('offs').addEventListener('click',e=>{const b=e.target.closest('[data-off]');if(!b)return;state.off=state.off===b.dataset.off?'':b.dataset.off;refresh()});
 $('rars').addEventListener('click',e=>{const b=e.target.closest('[data-rar]');if(!b)return;state.rar=b.dataset.rar;refresh()});
 $('grp').addEventListener('change',e=>{state.grp=e.target.value;refresh()});
 $('sort').addEventListener('change',e=>{state.sort=e.target.value;refresh()});
 let tq;$('q').addEventListener('input',e=>{clearTimeout(tq);tq=setTimeout(()=>{state.q=e.target.value;drawGrid()},120)});
-$('clear').addEventListener('click',()=>{state={q:'',sec:'',fam:'',grp:'',rar:'',sort:'game'};$('q').value='';refresh()});
+$('clear').addEventListener('click',()=>{state={q:'',sec:'',fam:'',grp:'',rar:'',off:'',sort:'game'};$('q').value='';refresh()});
 $('grid').addEventListener('click',e=>{const b=e.target.closest('.slot');if(b)openItem(+b.dataset.i)});
 $('x').addEventListener('click',closeItem);
 $('scrim').addEventListener('click',closeItem);
