@@ -27,6 +27,10 @@ button,input,select{font:inherit;color:inherit}
 .npchint{color:var(--cyan);font-size:14px;margin:10px 0 4px}
 #npctip{position:fixed;z-index:60;max-width:380px;padding:14px 16px;border:1px solid var(--cyan);border-radius:12px;background:#120f26;box-shadow:0 12px 32px rgba(0,0,0,.55);font-size:14.5px;line-height:1.55;color:#e6e3f5;pointer-events:none;opacity:0;transition:opacity .12s}
 #npctip.on{opacity:1}#npctip strong{display:block;color:var(--cyan);margin-bottom:2px;font-size:16px}#npctip p{margin:0 0 8px;color:#fff;font-weight:500}#npctip ul{margin:0;padding-left:18px}#npctip li{margin:0 0 6px}#npctip li:last-child{margin:0}#npctip li::marker{color:var(--cyan)}#npctip b{color:#fff;font-weight:600}
+.slot{position:relative}.slot:has(.offb){padding-top:28px}.offb{position:absolute;top:6px;left:6px;right:6px;z-index:2;background:#e5484d;color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.02em;border-radius:6px;padding:2px 4px;text-transform:uppercase}
+.offn{border:1px solid #e5484d;background:rgba(229,72,77,.12);color:#ffd9da;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px;line-height:1.5}.offn b{color:#ff7a7e}
+.off{display:inline-block;background:#e5484d;color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px;text-transform:uppercase;letter-spacing:.02em}
+.offp{border-left:3px solid #e5484d;background:rgba(229,72,77,.08);padding:8px 12px;border-radius:0 8px 8px 0}
 </style>
 </head>
 <body>
@@ -277,7 +281,7 @@ function drawGrid(){
   const showT=state.sort==='game'&&list.length&&list.every(i=>i.f==='Hub gear');let lastT=null;
   const tierHead=it=>{const rk=it.rk,n=list.filter(x=>x.r===it.r).length,g=GC&&GC.rar[rk]?GC.rar[rk].grade.toUpperCase():'',hl=GC?GC.heroLevel[rk]:'';
     return `<h2 class="tierh" style="--rc:${RC(it.r)}"><span class="tg">${esc(g)}</span>${esc(it.r)}<small>${n} item${n>1?'s':''}${hl?` · needs hero level ${hl}`:''}</small></h2>`};
-  $('grid').innerHTML=list.map(it=>(showT&&it.r!==lastT?(lastT=it.r,tierHead(it)):'')+`<button class="slot" type="button" data-i="${it._i}" style="--rc:${RC(it.r,it.q)}" ${it._i===openIdx?'aria-current="true"':''}>${ico(it,72)}<span class="nm">${esc(it.n)}</span>${it.k?STARS(it.k):it.r?`<span class="rl">${esc(it.r)}</span>`:it.rank?`<span class="rl">Rank ${esc(it.rank)}</span>`:''}</button>`).join('');
+  $('grid').innerHTML=list.map(it=>(showT&&it.r!==lastT?(lastT=it.r,tierHead(it)):'')+`<button class="slot" type="button" data-i="${it._i}" style="--rc:${RC(it.r,it.q)}" ${it._i===openIdx?'aria-current="true"':''}>${it.off?'<span class="offb">Not in game</span>':''}${ico(it,72)}<span class="nm">${esc(it.n)}</span>${it.k?STARS(it.k):it.r?`<span class="rl">${esc(it.r)}</span>`:it.rank?`<span class="rl">Rank ${esc(it.rank)}</span>`:''}</button>`).join('');
 }
 
 const GL=k=>GC.label[k]||k;
@@ -494,7 +498,7 @@ function openItem(i){
   const it=ITEMS[i];if(!it)return;openIdx=i;
   const parts=[it.f,it.g].filter((v,k,a)=>v&&a.indexOf(v)===k);
   $('wb').innerHTML=(it.big?`<img class="art" src="${esc(it.big)}" alt="">`:'')+`<div class="hero" style="--rc:${RC(it.r,it.q)}">${it.big?'':ico(it,96)}<div><h2>${esc(it.n)}</h2>${it.rank?`<span class="tag" style="--rc:var(--cyan)">Rank ${esc(it.rank)} card</span>`:''}${it.r?`<span class="tag">${esc(it.r)}</span>`:''}${STARS(it.k)}</div></div>
-    <p class="meta">${parts.map(esc).join(' · ')}${it.s?`<br>${esc(it.s)}`:''}</p>
+    <p class="meta">${parts.map(esc).join(' · ')}${it.s?`<br>${esc(it.s)}`:''}</p>${it.off?`<p class="offn"><b>Not in the game right now.</b> ${esc(it.off)}</p>`:it.part?`<p class="offn"><b>Partly inactive.</b> ${esc(it.part)}</p>`:''}
     ${it.st&&it.st.length?`<h3>${it.f==='Gates'?'Drop rates':'Stats'}</h3><ul class="stats">${it.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}
     ${it.d?`<h3>Description</h3><p class="desc">${esc(it.d)}</p>`:''}
     ${it.x?`<h3>${it.f==='Heroes'?'In short':'Note'}</h3><p class="desc">${esc(it.x)}</p>`:''}
@@ -532,7 +536,7 @@ fetch('items.json').then(r=>{
   META=d.meta;GC=d.gear||null;calcBind();
   const fo=f=>famOrder.indexOf(f);
   ITEMS=d.items.map(it=>({...it,st:it.st||[]})).sort((a,b)=>fo(a.f)-fo(b.f));
-  ITEMS.forEach((it,i)=>{it._i=i;it._fo=fo(it.f);it._t=[it.n,it.g,it.f,it.r,it.s,it.d,it.x,...it.st,...(it.rel||[]).map(r=>r.n)].filter(Boolean).join(' ').toLowerCase()});
+  ITEMS.forEach((it,i)=>{it._i=i;it._fo=fo(it.f);it._t=[it.n,it.g,it.f,it.r,it.s,it.d,it.x,it.off?'not in game':'',...it.st,...(it.rel||[]).map(r=>r.n)].filter(Boolean).join(' ').toLowerCase()});
   if(state.sec&&state.sec!=='Guide'&&!SECS.includes(state.sec))state.sec='';
   if(state.fam&&!ITEMS.some(i=>i.f===state.fam))state.fam='';
   $('total').textContent=ITEMS.length;$('loading').remove();refresh();
