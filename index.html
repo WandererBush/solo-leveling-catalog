@@ -119,6 +119,9 @@ body.guidemode .search,body.guidemode #grp,body.guidemode #sort,body.guidemode #
 .gref:hover span{color:var(--cyan);border-color:var(--cyan)}
 li .gref{margin:2px 4px 2px 0}
 .gfig{margin:16px 0 22px}
+.gfig.mc{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:16px;align-items:center;background:radial-gradient(circle at 18% 50%,#2a1f6b,transparent 60%);border:1px solid var(--line);border-radius:14px;padding:14px}
+.mcart{width:100%;height:auto;display:block}
+@media(max-width:600px){.gfig.mc{grid-template-columns:1fr}.mcart{max-width:200px;margin:0 auto}}
 .gfig figcaption{color:var(--mute);font-size:13px;margin-top:8px}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
 .gal.gart{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
