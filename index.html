@@ -253,7 +253,7 @@ function ico(it,size,cls){
 }
 const SECS=['Heroes','Skills','Items','World'];
 let GUIDE=null;
-const famOrder=['Heroes','Combat skills (W)','Ultimates (R)','Techniques','Hub gear','Relics','Hunter Antiquities','Red Gate Antiquities','Hero Archive','Materials','Currencies','Match items','Anvil-forged','Companions','Gates','Cosmetics','Bosses','Monster Fury affixes','Dungeon cards','Boons','Mastery runes','Mentor boons'];
+const famOrder=['Heroes','Combat skills (W)','Ultimates (R)','Techniques','Hub gear','Relics','Hunter Antiquities','Red Gate Antiquities','Hero Archive','Materials','Currencies','Match items','Anvil-forged','Companions','Gates','Cosmetics','Bosses','Monster Fury affixes','Dungeon cards','Boons','Mastery runes','Mentor boons','Shadows'];
 
 const inS=i=>state.sec==='Off'?!!(i.off||i.part):(!state.sec||i.sec===state.sec);
 function filtered(){
@@ -482,9 +482,9 @@ addEventListener('scroll',hide,{passive:true});addEventListener('keydown',e=>{if
 
 
 function mini(c){
-  const lv0={art:0,rune:1}[c.t],hasL=c.t==='art'||c.t==='rune',sMin=(c.t==='wep'||c.t==='cos')?1:0;
+  const lv0={art:0,rune:1,sh:1}[c.t],hasL=c.t==='art'||c.t==='rune'||c.t==='sh',sMin=(c.t==='wep'||c.t==='cos')?1:0;
   const sMax=c.t==='cos'?c.sm.length:c.ms;
-  let L=hasL?(c.t==='art'?c.ml:c.ml):0,S=sMax;
+  let L=hasL?c.ml:0,S=sMax;
   const f=(k,v)=>{const l=(c.lab||{})[k]||[k,0];const n=+v.toFixed(l[1]===2?2:2);return `<li><span>${esc(l[0])}</span><b>+${n.toLocaleString()}${l[1]?'%':''}</b></li>`};
   const draw=()=>{
     const o={};const ad=(k,v)=>{if(k)o[k]=(o[k]||0)+v};let cost='';
@@ -495,10 +495,11 @@ function mini(c){
     if(c.t==='rune'){const m=L*(1+c.sm*S);for(const k in c.stats)ad(k,c.stats[k]*m);
       if(L<c.ml)cost=`Next level: ${(c.db+L*L*c.dq).toLocaleString()} rune dust + ${(c.gb+L*c.gl).toLocaleString()} gold`}
     if(c.t==='wep'){for(const k in c.stats)ad(k,c.stats[k]*S);for(let s=1;s<=S;s++)for(const k in (c.eff[s]||{}))ad(k,c.eff[s][k])}
+    if(c.t==='sh'){for(const k in c.stats)ad(k,c.stats[k]*L)}
     if(c.t==='cos'){const m=c.sm[S-1];for(const k in c.stats)ad(k,c.stats[k]*m)}
     $('mc2').innerHTML=`<h3>Calculator</h3><div class="mini">
       ${hasL?`<label>Level <b>${L}</b><input type="range" min="${lv0}" max="${c.ml}" value="${L}" data-m="L"></label>`:''}
-      <label>Stars <b>${S}</b><input type="range" min="${sMin}" max="${sMax}" value="${S}" data-m="S"></label>
+      ${c.t==='sh'?'':`<label>Stars <b>${S}</b><input type="range" min="${sMin}" max="${sMax}" value="${S}" data-m="S"></label>`}
       <ul class="stats mres">${Object.keys(o).map(k=>f(k,o[k])).join('')}</ul>${cost?`<p class="meta">${cost}</p>`:''}</div>`;
     $('mc2').querySelectorAll('input').forEach(i=>i.oninput=()=>{if(i.dataset.m==='L')L=+i.value;else S=+i.value;draw();const n=$('mc2').querySelector(`[data-m="${i.dataset.m}"]`);n.focus()});
   };draw();
