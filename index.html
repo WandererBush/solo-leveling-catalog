@@ -28,13 +28,13 @@ button,input,select{font:inherit;color:inherit}
 #npctip{position:fixed;z-index:60;max-width:380px;padding:14px 16px;border:1px solid var(--cyan);border-radius:12px;background:#120f26;box-shadow:0 12px 32px rgba(0,0,0,.55);font-size:14.5px;line-height:1.55;color:#e6e3f5;pointer-events:none;opacity:0;transition:opacity .12s}
 #npctip.on{opacity:1}#npctip strong{display:block;color:var(--cyan);margin-bottom:2px;font-size:16px}#npctip p{margin:0 0 8px;color:#fff;font-weight:500}#npctip ul{margin:0;padding-left:18px}#npctip li{margin:0 0 6px}#npctip li:last-child{margin:0}#npctip li::marker{color:var(--cyan)}#npctip b{color:#fff;font-weight:600}
 .slot{position:relative}.slot:has(.offb){padding-top:28px}.offb{position:absolute;top:6px;left:6px;right:6px;z-index:2;background:#e5484d;color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.02em;border-radius:6px;padding:2px 4px;text-transform:uppercase}
-.offn{border:1px solid #e5484d;background:rgba(229,72,77,.12);color:#ffd9da;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px;line-height:1.5}.offn b{color:#ff7a7e}
+.offn{border:1px solid #e5484d;background:rgba(229,72,77,.12);color:#ffd9da;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px;line-height:1.5}.offn b{color:#ff7a7e}.offn.nwn{border-color:#2f9e5b;background:rgba(47,158,91,.12);color:#d4f5e0}.offn.nwn b{color:#6fe0a0}
 span.off{display:inline-block;background:#e5484d;color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px;text-transform:uppercase;letter-spacing:.02em}
 .offp{border-left:3px solid #e5484d;background:rgba(229,72,77,.08);padding:8px 12px;border-radius:0 8px 8px 0}
 .offchip{border-color:#e5484d!important;color:#ffb3b5}.offchip[aria-pressed=true]{background:#e5484d!important;color:#fff}.offchip small{color:inherit;opacity:.8}
 #offs{display:inline-flex;gap:8px}
 .sec[data-sec=Off]{color:#ff8a8d}.sec[data-sec=Off][aria-selected=true]{color:#ff5a5f;border-color:#e5484d}.sec[data-sec=Off] small{color:inherit;opacity:.8}
-.offb.pb{background:#b5542a}
+.offb.pb{background:#b5542a}.offb.nw{background:#2f9e5b}
 .offintro{display:none;border:1px solid #e5484d;background:rgba(229,72,77,.1);color:#ffd9da;border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:14px;line-height:1.5}body.offmode .offintro{display:block}
 .qarc{border:1px solid var(--line);border-radius:12px;margin:10px 0;background:var(--panel)}.qarc summary{cursor:pointer;padding:12px 14px;font-weight:600;font-size:16px;list-style-position:inside}.qarc summary small{color:var(--mute);font-weight:400;margin-left:6px;font-size:13px}.qarc[open] summary{border-bottom:1px solid var(--line)}.qarc .tw{margin:0;border:0;border-radius:0 0 12px 12px}.qarc table{margin:0}
 .unl{color:var(--cyan)}.f2{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;border:1px solid #f0b429;color:#f0b429;border-radius:6px;padding:1px 6px;vertical-align:2px}
@@ -55,7 +55,7 @@ span.off{display:inline-block;background:#e5484d;color:#fff;font-size:11px;font-
 <header class="top">
   <div>
     <h1>Solo Leveling <span data-t="catalog">catalog</span></h1>
-    <p data-t="intro">Every hero, skill, item, companion, cosmetic, boss and card in the Dota 2 custom game, pulled from its workshop files (version of 12/01/2026). Click anything for its details.</p>
+    <p data-t="intro">Every hero, skill, item, companion, cosmetic, boss and card in the Dota 2 custom game, pulled from its workshop files (version of 12/06/2026). Click anything for its details.</p>
   </div>
   <div class="count" aria-live="polite"><b id="shown">0</b> <span data-t="of">of</span> <span id="total">0</span> <span data-t="entries">entries</span></div>
   <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="ru">RU</button></div>
@@ -239,11 +239,11 @@ li .gref{margin:2px 4px 2px 0}
 const LANG=(()=>{try{const u=new URLSearchParams(location.search).get('lang');if(u==='ru'||u==='en'){localStorage.setItem('sllang',u);return u}
   const s=localStorage.getItem('sllang');if(s)return s}catch(e){}return (navigator.language||'').toLowerCase().startsWith('ru')?'ru':'en'})();
 const RU={
-'Guide':'Гайд','Everything':'Всё','Heroes':'Герои','Skills':'Навыки','Items':'Предметы','World':'Мир','Not in the game':'Нет в игре',
+'Guide':'Гайд','Everything':'Всё','Heroes':'Герои','Skills':'Навыки','Items':'Предметы','World':'Мир','Not in the game':'Нет в игре','New':'Новое','New in Dec 6 update':'Новое в обновлении 6 декабря',
 'All':'Все','All groups':'Все группы','Any rarity':'Любая редкость','Game order':'Порядок игры','Name A to Z':'По имени, А–Я','Rarity or stars, high first':'Редкость или звёзды, сначала высокие',
 'Search names, stats, effects':'Поиск по названиям, статам, эффектам','Clear filters':'Сбросить фильтры','of':'из','entries':'записей',
 'Combat skills (W)':'Боевые навыки (W)','Ultimates (R)':'Высшие навыки (R)','Techniques':'Техники','Hub gear':'Снаряжение хаба','Relics':'Реликвии',
-'Hunter Antiquities':'Древности охотника','Red Gate Antiquities':'Древности Красных врат','Hero Archive':'Архив героев','Materials':'Материалы',
+'Hunter Antiquities':'Древности охотника','Red Gate Antiquities':'Древности Красных врат','Unique Antiquities':'Уникальные древности','Hero Archive':'Архив героев','Materials':'Материалы',
 'Currencies':'Валюты','Match items':'Предметы матча','Anvil-forged':'Кованые на Наковальне','Companions':'Спутники','Gates':'Врата','Cosmetics':'Косметика',
 'Bosses':'Боссы','Monster Fury affixes':'Модификаторы Ярости монстров','Dungeon cards':'Карты подземелий','Boons':'Дары','Mastery runes':'Руны мастерства',
 'Mentor boons':'Дары Наставника','Shadows':'Тени',
@@ -284,7 +284,7 @@ const $=id=>document.getElementById(id);
 
 Object.assign(RU,{
 'catalog':'каталог',
-'intro':'Все герои, навыки, предметы, спутники, косметика, боссы и карты кастомки Dota 2, вытащенные из файлов мастерской (версия от 01.12.2026). Нажмите на что угодно, чтобы увидеть подробности.',
+'intro':'Все герои, навыки, предметы, спутники, косметика, боссы и карты кастомки Dota 2, вытащенные из файлов мастерской (версия от 06.12.2026). Нажмите на что угодно, чтобы увидеть подробности.',
 'offintro':'<b>Сейчас нет в игре.</b> Это есть в файлах игры, но отключено в текущей версии. Красное «Нет в игре» значит, что получить или использовать это нельзя совсем; оранжевое «Частично» значит, что оно работает, но какая-то его часть ничего не делает. Откройте запись, чтобы узнать почему.',
 'note':'Картинки взяты из арта самого мода; предметы матча, кованые предметы и боевые навыки используют стандартные иконки Dota 2 из файлов игры. У статов предметов показаны базовые значения; где значение растёт с улучшениями, рост за уровень улучшения указан в скобках. Названия взяты из русского текста игры; предметы и герои Dota в игре не переведены, поэтому они на английском.',
 });
@@ -308,9 +308,9 @@ function ico(it,size,cls){
 }
 const SECS=['Heroes','Skills','Items','World'];
 let GUIDE=null;
-const famOrder=['Heroes','Combat skills (W)','Ultimates (R)','Techniques','Hub gear','Relics','Hunter Antiquities','Red Gate Antiquities','Hero Archive','Materials','Currencies','Match items','Anvil-forged','Companions','Gates','Cosmetics','Bosses','Monster Fury affixes','Dungeon cards','Boons','Mastery runes','Mentor boons','Shadows'];
+const famOrder=['Heroes','Combat skills (W)','Ultimates (R)','Techniques','Hub gear','Relics','Hunter Antiquities','Red Gate Antiquities','Unique Antiquities','Hero Archive','Materials','Currencies','Match items','Anvil-forged','Companions','Gates','Cosmetics','Bosses','Monster Fury affixes','Dungeon cards','Boons','Mastery runes','Mentor boons','Shadows'];
 
-const inS=i=>state.sec==='Off'?!!(i.off||i.part):(!state.sec||i.sec===state.sec);
+const inS=i=>state.sec==='Off'?!!(i.off||i.part):state.sec==='New'?!!i.new:(!state.sec||i.sec===state.sec);
 function filtered(){
   const q=state.q.trim().toLowerCase();
   let out=ITEMS.filter(it=>inS(it)&&(!state.fam||it.f===state.fam)&&(!state.grp||it.g===state.grp)&&(!state.rar||it.r===state.rar)
@@ -323,7 +323,7 @@ function filtered(){
 }
 function drawChips(){
   const sc={};ITEMS.forEach(i=>sc[i.sec]=(sc[i.sec]||0)+1);
-  $('secs').innerHTML=[['Guide','',T('Guide')],['',ITEMS.length,T('Everything')],...SECS.filter(x=>sc[x]).map(x=>[x,sc[x],T(x)]),['Off',ITEMS.filter(i=>i.off||i.part).length,T('Not in the game')]].map(([v,n,l])=>`<button class="sec" type="button" role="tab" data-sec="${esc(v)}" aria-selected="${state.sec===v}">${esc(l)}${n!==''?`<small>${n}</small>`:''}</button>`).join('');
+  $('secs').innerHTML=[['Guide','',T('Guide')],['',ITEMS.length,T('Everything')],...SECS.filter(x=>sc[x]).map(x=>[x,sc[x],T(x)]),['New',ITEMS.filter(i=>i.new).length,T('New')],['Off',ITEMS.filter(i=>i.off||i.part).length,T('Not in the game')]].map(([v,n,l])=>`<button class="sec" type="button" role="tab" data-sec="${esc(v)}" aria-selected="${state.sec===v}">${esc(l)}${n!==''?`<small>${n}</small>`:''}</button>`).join('');
   const inSec=ITEMS.filter(inS);
   const cnt={};inSec.forEach(i=>cnt[i.f]=(cnt[i.f]||0)+1);
   if(state.fam&&!cnt[state.fam])state.fam='';
@@ -345,7 +345,7 @@ function drawGrid(){
   const showT=state.sort==='game'&&list.length&&list.every(i=>i.f==='Hub gear');let lastT=null;
   const tierHead=it=>{const rk=it.rk,n=list.filter(x=>x.r===it.r).length,g=GC&&GC.rar[rk]?GC.rar[rk].grade.toUpperCase():'',hl=GC?GC.heroLevel[rk]:'';
     return `<h2 class="tierh" style="--rc:${RC(it.r)}"><span class="tg">${esc(g)}</span>${esc(T(it.r))}<small>${n} ${LANG==='ru'?'шт.':`item${n>1?'s':''}`}${hl?` · ${T('needs hero level')} ${hl}`:''}</small></h2>`};
-  $('grid').innerHTML=list.map(it=>(showT&&it.r!==lastT?(lastT=it.r,tierHead(it)):'')+`<button class="slot" type="button" data-i="${it._i}" style="--rc:${RC(it.r,it.q)}" ${it._i===openIdx?'aria-current="true"':''}>${it.off?`<span class="offb">${T('Not in game')}</span>`:it.part&&state.sec==='Off'?`<span class="offb pb">${T('Partly off')}</span>`:''}${ico(it,72)}<span class="nm">${esc(it.n)}</span>${it.k?STARS(it.k):it.r?`<span class="rl">${esc(T(it.r))}</span>`:it.rank?`<span class="rl">${T('Rank')} ${esc(it.rank)}</span>`:''}</button>`).join('');
+  $('grid').innerHTML=list.map(it=>(showT&&it.r!==lastT?(lastT=it.r,tierHead(it)):'')+`<button class="slot" type="button" data-i="${it._i}" style="--rc:${RC(it.r,it.q)}" ${it._i===openIdx?'aria-current="true"':''}>${it.off?`<span class="offb">${T('Not in game')}</span>`:it.part&&state.sec==='Off'?`<span class="offb pb">${T('Partly off')}</span>`:it.new?`<span class="offb nw">${T('New')}</span>`:''}${ico(it,72)}<span class="nm">${esc(it.n)}</span>${it.k?STARS(it.k):it.r?`<span class="rl">${esc(T(it.r))}</span>`:it.rank?`<span class="rl">${T('Rank')} ${esc(it.rank)}</span>`:''}</button>`).join('');
 }
 
 const GL=k=>GC.label[k]||k;
@@ -584,7 +584,7 @@ function openItem(i){
   const it=ITEMS[i];if(!it)return;openIdx=i;
   const parts=[T(it.f),it.g].filter((v,k,a)=>v&&a.indexOf(v)===k);
   $('wb').innerHTML=(it.big?`<img class="art" src="${esc(it.big)}" alt="">`:'')+`<div class="hero" style="--rc:${RC(it.r,it.q)}">${it.big?'':ico(it,96)}<div><h2>${esc(it.n)}</h2>${it.rank?`<span class="tag" style="--rc:var(--cyan)">${LANG==='ru'?'Карта ранга '+esc(it.rank):'Rank '+esc(it.rank)+' card'}</span>`:''}${it.r?`<span class="tag">${esc(T(it.r))}</span>`:''}${STARS(it.k)}</div></div>
-    <p class="meta">${parts.map(esc).join(' · ')}${it.s?`<br>${esc(it.s)}`:''}</p>${it.off?`<p class="offn"><b>${T('Not in the game right now.')}</b> ${esc(it.off)}</p>`:it.part?`<p class="offn"><b>${T('Partly inactive.')}</b> ${esc(it.part)}</p>`:''}
+    <p class="meta">${parts.map(esc).join(' · ')}${it.s?`<br>${esc(it.s)}`:''}</p>${it.new?`<p class="offn nwn"><b>${T('New in Dec 6 update')}</b></p>`:''}${it.off?`<p class="offn"><b>${T('Not in the game right now.')}</b> ${esc(it.off)}</p>`:it.part?`<p class="offn"><b>${T('Partly inactive.')}</b> ${esc(it.part)}</p>`:''}
     ${it.st&&it.st.length?`<h3>${T(it.f==='Gates'?'Drop rates':'Stats')}</h3><ul class="stats">${it.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}
     ${it.d?`<h3>${T('Description')}</h3><p class="desc">${esc(it.d)}</p>`:''}
     ${it.x?`<h3>${T(it.f==='Heroes'?'In short':'Note')}</h3><p class="desc">${esc(it.x)}</p>`:''}

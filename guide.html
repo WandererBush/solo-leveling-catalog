@@ -1,7 +1,40 @@
 <p>Every number in this guide comes straight from the game files
-(workshop 3125568634, version published 12/01/2026), not from testing by
-eye. If a later patch changes something, the in-game numbers may
-differ.</p>
+(workshop 3125568634, version published 12/06/2026, with the 12/01 files
+used for the systems the newest update locked), not from testing by eye.
+If a later patch changes something, the in-game numbers may differ.</p>
+<h1 id="g-what-s-new-december-6-update">What’s new (December 6 update)</h1>
+<ul>
+<li><strong>Unique Antiquities</strong>: a new Antiquities tab in the
+Shop. Each one is bought with Jade once per account and works right away
+on every hero. 8 of them have their own effect (Anvil Flywheel, Clock of
+the Eternal Gate, Lucky Hunter Coin, Lone Hunter Tag, Seal of the
+Tireless Hunter, Rift Keeper Key, Oath of the Last Bastion, Heart of the
+Motionless Star) and 24 regular ones only give stats. Owning a whole row
+adds a bonus to kill gold and souls, and duplicates turn into other
+rewards. All 32 are in the catalog.</li>
+<li><strong>W skills reworked</strong>: 30 new universal skills (50
+total), no more quality tiers, and a change point from every
+breakthrough starting at 102. Ice Path now lands after 0.8 s instead of
+2.5 s. Most old W skills had their damage tuning lowered.</li>
+<li><strong>Ultimates</strong>: Ruler’s Authority got an Intelligence
+damage coefficient (0.92) it was missing, Venom Fang went from 6.24 to
+6.85, and Coordinated Raid’s ally coefficient went from 0.5 to 0.9 (its
+per-level gain from 0.24 to 0.2).</li>
+<li><strong>Boss fort fights</strong>: the damage taken from boss
+mechanics you fail to dodge dropped from 50% to 30%, and there’s a new
+ritual phase that does reduced damage.</li>
+<li><strong>Waves</strong>: monster damage in waves is doubled.</li>
+<li><strong>Moving and potions</strong>: Evade and the restoration
+potion now keep your movement order instead of stopping you.</li>
+<li><strong>Stats renamed</strong>: lots of stat names changed (Damage
+is now Damage amplification, Dodge is Evasion, True damage is Pure
+damage, Lethal strike is Crushing attack) and many unused stats were
+removed.</li>
+<li><strong>Heads up</strong>: this update locked (encrypted) most of
+the game’s data files, including shop, quest, gear and match configs.
+Anything in those systems still shows the 12/01 numbers, which may be
+outdated now.</li>
+</ul>
 <h1 id="g-heroes">Heroes</h1>
 <p>All 14 heroes start with identical stats; they differ only in class
 (physical or mage), attack range and their Q. Physical heroes use
@@ -351,18 +384,28 @@ cooldown.</p>
 </table>
 <p><strong>W (combat skill)</strong>: unlocks at awakening stage 1. You
 pick one of two skills offered for your class, and each new awakening
-stage gives a change point. There are 20 skills, each in 5 tiers (C, B,
-A, S, X) set by the scroll quality; higher tiers mostly raise the damage
-coefficient.</p>
+stage gives a change point. Since the December 6 update, every
+breakthrough from level 102 on also gives a change point. There are now
+<strong>50 skills</strong>. The old C/B/A/S/X quality tiers are gone:
+each skill has one version that grows with its level (+10% of its base
+damage coefficient per level), with mastery steps at levels 20 and
+50.</p>
 <ul>
 <li><strong>Physical (scale off Strength)</strong>: <span class="ref" data-f="Combat skills (W)" data-n="Counter Helix">Counter Helix</span>, Life
 Drain, <span class="ref" data-f="Combat skills (W)" data-n="Blade Fury">Blade Fury</span>, <span class="ref" data-f="Combat skills (W)" data-n="Ice Path">Ice Path</span>, <span class="ref" data-f="Combat skills (W)" data-n="Flak Cannon">Flak Cannon</span>, <span class="ref" data-f="Combat skills (W)" data-n="Swashbuckle">Swashbuckle</span>, <span class="ref" data-f="Combat skills (W)" data-n="Time Lock">Time Lock</span></li>
 <li><strong>Magic (scale off Intelligence)</strong>: <span class="ref" data-f="Combat skills (W)" data-n="Arc Lightning">Arc Lightning</span>,
 <span class="ref" data-f="Combat skills (W)" data-n="Bloodrage">Bloodrage</span>, <span class="ref" data-f="Combat skills (W)" data-n="Caustic Finale">Caustic Finale</span>, <span class="ref" data-f="Combat skills (W)" data-n="Laser">Laser</span>, <span class="ref" data-f="Combat skills (W)" data-n="Quill Spray">Quill Spray</span>, <span class="ref" data-f="Combat skills (W)" data-n="Bash of the Deep">Bash of the Deep</span>,
 <span class="ref" data-f="Combat skills (W)" data-n="Diabolic Edict">Diabolic Edict</span></li>
-<li><strong>Universal</strong>: <span class="ref" data-f="Combat skills (W)" data-n="Backstab">Backstab</span>, <span class="ref" data-f="Combat skills (W)" data-n="Frost Shield">Frost Shield</span>, Arcane
-Supremacy, <span class="ref" data-f="Combat skills (W)" data-n="Hand of God">Hand of God</span> (Strength); <span class="ref" data-f="Combat skills (W)" data-n="Anchor Smash">Anchor Smash</span>, <span class="ref" data-f="Combat skills (W)" data-n="Bloodlust">Bloodlust</span>
-(Intelligence)</li>
+<li><strong>Universal, Strength</strong>: <span class="ref" data-f="Combat skills (W)" data-n="Backstab">Backstab</span>, <span class="ref" data-f="Combat skills (W)" data-n="Frost Shield">Frost Shield</span>, Arcane
+Supremacy, <span class="ref" data-f="Combat skills (W)" data-n="Hand of God">Hand of God</span>, and new: <span class="ref" data-f="Combat skills (W)" data-n="Fissure">Fissure</span>, Berserker’s Call, Moon
+Glaives, <span class="ref" data-f="Combat skills (W)" data-n="Great Cleave">Great Cleave</span>, <span class="ref" data-f="Combat skills (W)" data-n="Omnislash">Omnislash</span>, <span class="ref" data-f="Combat skills (W)" data-n="Moment of Courage">Moment of Courage</span>, <span class="ref" data-f="Combat skills (W)" data-n="Fury Swipes">Fury Swipes</span>,
+<span class="ref" data-f="Combat skills (W)" data-n="Headshot">Headshot</span>, <span class="ref" data-f="Combat skills (W)" data-n="Stifling Daggers">Stifling Daggers</span>, <span class="ref" data-f="Combat skills (W)" data-n="Walrus Punch">Walrus Punch</span>, <span class="ref" data-f="Combat skills (W)" data-n="Battle Trance">Battle Trance</span>, Sleight of
+Fist, <span class="ref" data-f="Combat skills (W)" data-n="Overpower">Overpower</span>, <span class="ref" data-f="Combat skills (W)" data-n="Coup de Grace">Coup de Grace</span></li>
+<li><strong>Universal, Intelligence</strong>: <span class="ref" data-f="Combat skills (W)" data-n="Anchor Smash">Anchor Smash</span>, <span class="ref" data-f="Combat skills (W)" data-n="Bloodlust">Bloodlust</span>,
+and new: <span class="ref" data-f="Combat skills (W)" data-n="Chain Frost">Chain Frost</span>, <span class="ref" data-f="Combat skills (W)" data-n="Mystic Flare">Mystic Flare</span>, <span class="ref" data-f="Combat skills (W)" data-n="Black Hole">Black Hole</span>, <span class="ref" data-f="Combat skills (W)" data-n="Frostbite">Frostbite</span>, <span class="ref" data-f="Combat skills (W)" data-n="Macropyre">Macropyre</span>,
+<span class="ref" data-f="Combat skills (W)" data-n="Sun Strike">Sun Strike</span>, Thundergod’s Wrath, <span class="ref" data-f="Combat skills (W)" data-n="Venomous Gale">Venomous Gale</span>, <span class="ref" data-f="Combat skills (W)" data-n="Crystal Nova">Crystal Nova</span>, Finger of
+Death, <span class="ref" data-f="Combat skills (W)" data-n="Plasma Field">Plasma Field</span>, <span class="ref" data-f="Combat skills (W)" data-n="Acid Spray">Acid Spray</span>, <span class="ref" data-f="Combat skills (W)" data-n="Scream of Pain">Scream of Pain</span>, <span class="ref" data-f="Combat skills (W)" data-n="Ion Shell">Ion Shell</span>, Nether
+Blast, <span class="ref" data-f="Combat skills (W)" data-n="Death Pulse">Death Pulse</span></li>
 </ul>
 <p><strong>R (ultimate)</strong>: unlocks after the quest The Empty
 Throne (4th story boss). You hold one of six, and they are not tied to
@@ -2085,7 +2128,7 @@ attack speed, defense, penetration, recovery.</li>
 offhand, necklace, two rings and a relic. Weapon, gloves, boots and
 rings are attack pieces (Strength, Intelligence, attack). Helmet, chest,
 offhand and the necklace are defense pieces (Vitality, defense, HP). The
-relic gives a bit of everything.</p><figure class="gfig"><div class="gal" data-f="Hub gear" data-n="Rusty Cleaver|Hunter's Blade|Kasaka's Venom Fang|High Orc Battle Axe|Voidreaver|Demon Castle Knight's Blade|Kamish's Wrath|Shadow Monarch's Blade"></div><figcaption>One weapon from each tier, Plain (E) to Shadow (M).</figcaption></figure>
+relic gives a bit of everything.</p><figure class="gfig"><div class="gal" data-f="Hub gear" data-n="Rusty Cleaver|Hunter's Blade|Kasaka's Venom Fang|High Orc Battle Axe|Voidreaver|weapon_s1|weapon_kamish_wrath|weapon_monarch_blade"></div><figcaption>One weapon from each tier, Plain (E) to Shadow (M).</figcaption></figure>
 <table>
 <colgroup>
 <col style="width: 20%"/>
